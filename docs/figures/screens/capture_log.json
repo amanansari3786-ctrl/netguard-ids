@@ -1,0 +1,62 @@
+[
+  {
+    "file": "fig_dashboard.png",
+    "status": "OK",
+    "bytes": 94804,
+    "body_len": 31975
+  },
+  {
+    "file": "fig_browsers.png",
+    "status": "OK",
+    "bytes": 68985,
+    "body_len": 1551
+  },
+  {
+    "file": "fig_cases.png",
+    "status": "OK",
+    "bytes": 47282,
+    "body_len": 552
+  },
+  {
+    "file": "fig_threats.png",
+    "status": "OK",
+    "bytes": 82629,
+    "body_len": 1345
+  },
+  {
+    "file": "fig_assistant.png",
+    "status": "OK",
+    "bytes": 64525,
+    "body_len": 1061
+  },
+  {
+    "file": "fig_reports.png",
+    "status": "OK",
+    "bytes": 52004,
+    "body_len": 752
+  },
+  {
+    "file": "fig_audit.png",
+    "status": "OK",
+    "bytes": 55770,
+    "body_len": 743
+  },
+  {
+    "file": "fig_ipintel.png",
+    "status": "OK",
+    "bytes": 59804,
+    "body_len": 901
+  },
+  {
+    "file": "fig_team.png",
+    "status": "OK",
+    "bytes": 43881,
+    "body_len": 508
+  },
+  {
+    "file": "fig_timeline.png",
+    "status": "OK",
+    "bytes": 218060,
+    "body_len": 11786
+  }
+]

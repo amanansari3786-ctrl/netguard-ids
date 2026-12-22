@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Home | Browser History Forensics</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <div class="logo">
+        <span class="logo-icon">🔍</span>
+        <div>
+          <h1>Browser History Forensics</h1>
+          <p>Timeline Generator</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge">Demo</span>
+        <a href="/select-browser" class="btn btn-ghost">📂 Browser / Profile</a>
+        <a href="/" class="btn btn-ghost">← New Analysis</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="max-width:1200px">
+    <div class="card" style="text-align:center;padding:48px 24px">
+      <div style="font-size:48px;margin-bottom:12px">🕵️‍♂️</div>
+      <h2 style="margin:0 0 8px">Browser History Forensics</h2>
+      <p class="sub" style="margin:0 0 24px">
+        Import browser history from Chromium (Chrome / Edge / Brave), Firefox, or
+        upload a CSV / JSON export. View a chronological browsing timeline, domain
+        activity, repeated visits, and search / date-based investigations. All native
+        timestamps (Chromium: microseconds since 1601; Firefox: microseconds since
+        1970) are converted to UTC.
+      </p>
+      <div style="display:inline-flex;gap:12px;flex-wrap:wrap;justify-content:center">
+        <a href="/select-browser" class="btn btn-primary">📂 Browser &amp; Profile Selection</a>
+        <a href="?" class="btn btn-ghost">Upload CSV / JSON</a>
+      </div>
+      <p class="sub" style="margin-top:24px;color:#6b7280;font-size:13px">
+        Preserves the original uploaded evidence and hashes it with SHA-256. Educational forensic analysis only — never analyse history you do not own or have permission to access.
+      </p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <span>Browser History Forensics — Forensic Analysis Dashboard</span>
+    </div>
+  </footer>
+</body>
+</html>

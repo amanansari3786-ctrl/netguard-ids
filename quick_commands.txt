@@ -1,0 +1,103 @@
+=====================================================================
+  MERA PROJECT — COMMANDS NOTES (Browser History Forensics)
+  Save: quick_commands.txt  — Notepad me kholo ya print karke rakho
+=====================================================================
+
+PROJECT FOLDER:
+  C:\Users\amana\Browser-History-Forensics-WORK
+
+LOGIN: admin / TestPass123
+  (pehli baar /setup pe password bana hota hai)
+
+
+---------------------------------------------------------------------
+1) PROJECT CMD ME KHOLNA (sabse zyada use hoga)
+---------------------------------------------------------------------
+  cd /d C:\Users\amana\Browser-History-Forensics-WORK && start.bat
+
+  Ya direct Python se:
+  cd /d C:\Users\amana\Browser-History-Forensics-WORK && .venv\Scripts\python.exe app.py
+
+  Phir browser me:  http://127.0.0.1:5000
+  Band karne ke liye: Ctrl+C
+
+
+---------------------------------------------------------------------
+2) STANDALONE APP (EXE — Python ki zarurat nahi)
+---------------------------------------------------------------------
+  cd /d C:\Users\amana\Browser-History-Forensics-WORK\BHF_Windows_App && START_APP.bat
+
+  Kisi aur ko bhejna ho to ye zip bhejo:
+  C:\Users\amana\Browser-History-Forensics-WORK\BHF_Windows_App.zip
+
+
+---------------------------------------------------------------------
+3) PDF DOWNLOAD (verify kiya gaya — 200 OK, valid PDF)
+---------------------------------------------------------------------
+  Browser se:  http://127.0.0.1:5000/reports/forensic/pdf
+  (pehle login karke aana zaroori hai, warna /login pe bhej dega)
+
+  Reports page:  http://127.0.0.1:5000/reports/forensic
+  CSV:  /reports/forensic/csv
+  JSON: /reports/forensic/json
+
+  ⚠️ Download tabhi kaam karega jab server chal raha ho (step 1).
+
+
+---------------------------------------------------------------------
+4) ISOLATED TEST SERVER (real evidence KO CHHUE BINA)
+---------------------------------------------------------------------
+  cd /d C:\Users\amana\Browser-History-Forensics-WORK
+  set FORENSICS_TEST_DB=C:\Users\amana\Browser-History-Forensics-WORK\testdata\test_evidence.db
+  set FORENSICS_UPLOAD_DIR=C:\Users\amana\Browser-History-Forensics-WORK\testdata\uploads
+  set FORENSICS_SECRET_KEY=pdf_test_key
+  .venv\Scripts\python.exe -c "from app import create_app; create_app().run(port=5099)"
+
+  Browser: http://127.0.0.1:5099
+
+
+---------------------------------------------------------------------
+5) TESTS CHALANA
+---------------------------------------------------------------------
+  cd /d C:\Users\amana\Browser-History-Forensics-WORK
+  .venv\Scripts\python.exe -m unittest discover -s tests
+  .venv\Scripts\python.exe run_isolated_tests.py api
+
+
+---------------------------------------------------------------------
+6) GITHUB PE ONE-LINE INSTALLER (24 ke baad)
+---------------------------------------------------------------------
+  powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubusercontent.com/amanansari3786-ctrl/Browser-History-Forensics-WORK/main/install.ps1 | iex"
+
+  Upload commands:
+  cd C:\Users\amana\Browser-History-Forensics-WORK
+  git init
+  git remote add origin https://github.com/amanansari3786-ctrl/Browser-History-Forensics-WORK.git
+  git add .
+  git commit -m init
+  git push -u origin main
+
+
+---------------------------------------------------------------------
+7) DELIVERABLE FILES (project folder me hi hain)
+---------------------------------------------------------------------
+  DEMO_SPEECH_HINGLI.md   -> sir ke saamne bolne ka script
+  demo_hindi_CLEAN.mp3    -> 4.3 min Hindi audio demo
+  project_explained.wav   -> 41 sec chhota explanation
+  install.ps1 / install.bat / INSTALL_ONE_LINE.md -> one-line installer
+  BHF_Windows_App\        -> standalone EXE app
+  BHF_Windows_App.zip     -> bhejne wali zip (32 MB)
+
+
+---------------------------------------------------------------------
+8) COMMON GAFLATIYAN (galti ho to ye dekhna)
+---------------------------------------------------------------------
+  - "curl 000" = server band hai -> step 1 se server chalu karo
+  - PDF na mile = pehle login karo, phir /reports/forensic/pdf
+  - "path not found" = MSYS path na de, Windows-style C:/... use karo
+  - Console window band mat karna jab tak app chal raha ho
+
+
+=====================================================================
+  Verified: 21 Nov 2026 — PDF download 200 OK, EXE 302 -> /login OK
+=====================================================================

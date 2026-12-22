@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Threat Intelligence | Forensics Platform{% endblock %}
+{% block content %}
+<div class="card" style="max-width:1100px;margin:0 auto">
+  <h2>🛡️ URL &amp; Threat Intelligence</h2>
+  <p class="sub">
+    Local heuristic analysis is offline: no URL is visited and no evidence file is sent anywhere.
+    VirusTotal check is <strong>opt-in</strong> and sends only the domain/IP you type — never an
+    evidence file or browsing history. Heuristic results are observations, not proof of malicious intent.
+  </p>
+  {% if message %}<div class="flash flash-info">{{ message }}</div>{% endif %}
+
+  <form method="POST" action="/threats" style="margin:12px 0;display:flex;gap:8px;flex-wrap:wrap">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="action" value="scan">
+    <button type="submit" class="btn btn-primary">Scan active evidence domains (offline)</button>
+  </form>
+
+  <form method="POST" action="/threats" style="margin:12px 0;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="action" value="vt">
+    <input type="text" name="indicator" placeholder="Domain or IP for opt-in reputation check" required style="min-width:320px">
+    <button type="submit" class="btn btn-sm">Check reputation (opt-in)</button>
+    <span class="sub">VirusTotal: {% if vt_configured %}<strong>configured</strong>{% else %}<strong>not configured</strong> — set {{ vt_env }} in environment to enable{% endif %}</span>
+  </form>
+
+  <table>
+    <thead><tr><th>Indicator</th><th>Source</th><th>Risk</th><th>Verdict</th><th>Reasons</th><th>Checked (UTC)</th></tr></thead>
+    <tbody>
+      {% for f in findings %}
+      <tr>
+        <td><code>{{ f.indicator }}</code></td>
+        <td>{{ f.source }}</td>
+        <td>{{ f.risk_score }}</td>
+        <td>{{ f.verdict }}</td>
+        <td>{{ f.reasons|join('; ') }}</td>
+        <td class="nowrap">{{ f.checked_at[:19] }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" style="color:#6b7280">No findings yet. Run an offline scan above.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

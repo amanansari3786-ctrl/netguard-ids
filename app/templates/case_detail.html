@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Case {{ case.case_id }} | Forensics Platform{% endblock %}
+{% block content %}
+<div class="card" style="max-width:1100px;margin:0 auto">
+  <p><a href="/cases">← All cases</a> · <a href="/compare/{{ case.case_id }}">🔀 Compare devices</a></p>
+  <h2>Case {{ case.case_id }} — {{ case.title }}</h2>
+  <p class="sub">Status: <strong>{{ case.status }}</strong> · Investigator: {{ case.investigator }} · Created: {{ case.created_at }}</p>
+  <pre style="white-space:pre-wrap;background:#0f172a;color:#cbd5e1;padding:12px;border-radius:6px">{{ case.notes or 'No investigator notes yet.' }}</pre>
+
+  <div style="display:flex;flex-wrap:wrap;gap:16px;margin:16px 0">
+    <form method="POST" action="/cases/{{ case.case_id }}" style="display:flex;gap:6px;align-items:center">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="action" value="status">
+      <select name="status">
+        {% for s in ['open','in_progress','closed'] %}
+        <option value="{{ s }}" {% if case.status == s %}selected{% endif %}>{{ s }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-sm">Update status</button>
+    </form>
+    <form method="POST" action="/cases/{{ case.case_id }}" style="display:flex;gap:6px;align-items:center">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="action" value="note">
+      <input type="text" name="note" placeholder="New investigator note" required>
+      <button type="submit" class="btn btn-sm">Add note</button>
+    </form>
+  </div>
+
+  <h3>Linked evidence</h3>
+  <form method="POST" action="/cases/{{ case.case_id }}" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="action" value="link">
+    <select name="evidence_id" required style="min-width:320px">
+      {% for e in all_evidence %}
+      <option value="{{ e.id }}">{{ e.id[:8] }} — {{ e.original_name }} ({{ e.total_records }} records)</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-sm btn-primary">Link evidence</button>
+  </form>
+
+  <table>
+    <thead><tr><th>Evidence ID</th><th>Original</th><th>SHA-256</th><th>Records</th><th>Custody events</th></tr></thead>
+    <tbody>
+      {% for e in evidence %}
+      <tr>
+        <td><a href="/evidence/{{ e.id }}">{{ e.id[:12] }}</a></td>
+        <td>{{ e.original_name }}</td>
+        <td><code>{{ (e.sha256 or '')[:16] }}...</code></td>
+        <td>{{ e.total_records }}</td>
+        <td>
+          {% for entry in custody[loop.index0] %}
+            <div class="nowrap">{{ entry.timestamp[:19] }} — {{ entry.action }} ({{ entry.actor }})</div>
+          {% else %}<span style="color:#6b7280">—</span>{% endfor %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" style="color:#6b7280">No evidence linked yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

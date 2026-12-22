@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Permission Confirmation | Browser History Forensics{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:800px;margin:0 auto">
+  <h2>🔏 Permission Confirmation</h2>
+  <p class="sub">
+    Continue reading the history database for the selected browser.
+  </p>
+
+  <div class="card permission-card" style="background:#f3f4f6;padding:16px;border-radius:8px">
+    <p style="margin:0 0 8px"><strong>Browser:</strong> {{ browser }}</p>
+    <p style="margin:0 0 8px"><strong>Profile:</strong> {{ profile }}</p>
+    <p class="permission-path" style="margin:0 0 8px"><strong>DB path:</strong> <code>{{ db_path }}</code></p>
+    <p style="margin:0">
+      This imports <em>urls</em>, <em>visits</em> / <em>moz_places</em> and
+      <em>moz_historyvisits</em> only. Passwords, cookies and logins are never
+      read. The original database is never modified.
+    </p>
+  </div>
+
+  <form method="POST" action="/permission/confirm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+      <button type="submit" name="on_permission" value="1" class="btn btn-success">✅ Yes — read this history</button>
+      <button type="submit" name="on_permission" value="0" class="btn btn-error" onclick="event.preventDefault();document.getElementById('cancel-form').submit()">🚫 No — cancel</button>
+    </div>
+    <form id="cancel-form" method="POST" action="/import-cancel" style="display:none">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}"></form>
+  </form>
+
+  <p class="sub" style="margin-top:16px">
+    <a href="/" class="btn btn-ghost">← Back</a>
+  </p>
+</div>
+{% endblock %}

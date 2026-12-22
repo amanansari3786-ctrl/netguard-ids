@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Forensic Reports | Platform{% endblock %}
+{% block content %}
+<div class="card" style="max-width:900px;margin:0 auto">
+  <h2>📄 Professional Forensic Reports</h2>
+  <p class="sub">
+    PDF includes case information, evidence inventory with SHA-256 hashes, timeline, suspicious URL findings,
+    IP intelligence (where available), chain of custody, methodology, clearly-labelled AI summary,
+    limitations and conclusion. All content is read from the real evidence database.
+  </p>
+  <form method="GET" action="/reports/forensic/pdf" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <select name="case_id" style="min-width:260px">
+      <option value="">All evidence (no case filter)</option>
+      {% for c in cases %}<option value="{{ c.case_id }}">{{ c.case_id }} — {{ c.title }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">Download PDF</button>
+  </form>
+  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn btn-sm" href="/reports/forensic/csv">Export CSV (timeline)</a>
+    <a class="btn btn-sm" href="/reports/forensic/json">Export JSON (full report data)</a>
+    <a class="btn btn-sm" href="/reports/csv">Legacy CSV export</a>
+    <a class="btn btn-sm" href="/reports/pdf">Legacy PDF export</a>
+  </div>
+</div>
+{% endblock %}

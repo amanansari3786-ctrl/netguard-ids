@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}IP Intelligence | Forensics Platform{% endblock %}
+{% block content %}
+<div class="card" style="max-width:1100px;margin:0 auto">
+  <h2>🌐 IP &amp; Location Intelligence</h2>
+  <p class="sub">
+    IMPORTANT: browser history does not normally contain the visitor's public IP address.
+    Only IP literals that literally appear in imported evidence are extracted below — no IP is
+    invented and no user location is inferred. Country lookup is opt-in and labels external data clearly.
+  </p>
+  {% if message %}<div class="flash flash-info">{{ message }}</div>{% endif %}
+
+  <form method="POST" action="/ip-intel" style="margin:12px 0">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="action" value="extract">
+    <button type="submit" class="btn btn-primary">Extract IPs from evidence (offline)</button>
+  </form>
+  <form method="POST" action="/ip-intel" style="margin:12px 0;display:flex;gap:8px;flex-wrap:wrap">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="hidden" name="action" value="lookup">
+    <input type="text" name="ip" placeholder="IPv4/IPv6 from evidence" required>
+    <button type="submit" class="btn btn-sm">Country lookup (opt-in, external)</button>
+  </form>
+
+  <table>
+    <thead><tr><th>IP</th><th>Source</th><th>Country (external)</th><th>ASN / ISP</th><th>Note</th></tr></thead>
+    <tbody>
+      {% for f in findings %}
+      <tr><td><code>{{ f.ip }}</code></td><td>{{ f.source }}</td><td>{{ f.country or '—' }}</td><td>{{ f.asn or '—' }} {{ f.isp or '' }}</td><td>{{ f.note }}</td></tr>
+      {% else %}
+      <tr><td colspan="5" style="color:#6b7280">No IP literals extracted yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

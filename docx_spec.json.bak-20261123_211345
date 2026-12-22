@@ -1,0 +1,134 @@
+{
+  "page": {"size": "A4", "margins_mm": {"top": 20, "bottom": 20, "left": 20, "right": 20}},
+  "header": "Browser History Forensics & Cyber Investigation Platform",
+  "footer_page_numbers": true,
+  "styles": [
+    {"name": "Body", "base": "Normal", "font": "Calibri", "size_pt": 10.5},
+    {"name": "Code", "base": "Normal", "font": "Consolas", "size_pt": 9}
+  ],
+  "blocks": [
+    {"type": "heading", "level": 1, "text": "BROWSER HISTORY FORENSICS & CYBER INVESTIGATION PLATFORM"},
+    {"type": "paragraph", "text": "A Project Report submitted in partial fulfilment of the requirements for the degree / course in Cyber Security."},
+    {"type": "paragraph", "text": "Submitted by: Aman Dhobi — Mangalayatan University, Surat"},
+
+    {"type": "page_break"},
+    {"type": "heading", "level": 1, "text": "ABSTRACT"},
+    {"type": "paragraph", "text": "Browser history is a rich source of digital evidence in cyber investigations. This project upgrades an existing Browser History Forensics Timeline Generator into a local, professional investigation platform. The system imports browser history from Chrome, Edge, Brave, Opera, Vivaldi and Firefox (including Microsoft Store / MSIX Firefox profiles) through a read-only, permission-gated flow; accepts CSV and JSON evidence uploads with SHA-256 preservation; and presents a chronological timeline with interactive charts, search and inclusive date filters. Additional modules provide investigation cases with chain of custody, multi-device timeline comparison, role-based access (admin / investigator / viewer), offline URL heuristics with optional VirusTotal checks, evidence-derived IP intelligence, a locally grounded AI investigation assistant, and professional PDF/CSV/JSON forensic reports. Authentication, CSRF protection, path-traversal defence and an audit log secure the application. All development was performed on an existing project without modifying, deleting or fabricating any original evidence. Verification used real Chromium browser tests against an isolated test database; the protected baseline of 35 URLs, 357 visits, 210 evidence items, 495 evidence records and 83 upload hashes remains an exact match."},
+
+    {"type": "heading", "level": 1, "text": "KEYWORDS"},
+    {"type": "paragraph", "text": "Digital forensics; browser history; timeline analysis; SHA-256; chain of custody; evidence preservation; threat intelligence; IP intelligence; URL heuristics; Flask; SQLite; Playwright; CSRF; role-based access control; forensic reporting; AI assistant."},
+
+    {"type": "heading", "level": 1, "text": "LIST OF ABBREVIATIONS"},
+    {"type": "table", "style": "Table Grid", "header": ["Abbreviation", "Expansion"], "rows": [
+      ["URL", "Uniform Resource Locator"],
+      ["CSV", "Comma-Separated Values"],
+      ["JSON", "JavaScript Object Notation"],
+      ["SHA-256", "Secure Hash Algorithm 256-bit"],
+      ["API", "Application Programming Interface"],
+      ["CSRF", "Cross-Site Request Forgery"],
+      ["MSIX", "Microsoft Installer Package (Store app format)"],
+      ["VT", "VirusTotal"],
+      ["AI", "Artificial Intelligence"],
+      ["ASN", "Autonomous System Number"],
+      ["ISP", "Internet Service Provider"],
+      ["RBAC", "Role-Based Access Control"],
+      ["DB", "Database"],
+      ["UI", "User Interface"],
+      ["PDF", "Portable Document Format"]
+    ]},
+
+    {"type": "heading", "level": 1, "text": "LIST OF FIGURES"},
+    {"type": "table", "style": "Table Grid", "header": ["No.", "Figure", "Description"], "rows": [
+      ["Fig. 1", "System Architecture Flowchart", "End-to-end flow from evidence acquisition to report generation (see Flowchart section)."],
+      ["Fig. 2", "Investigation Dashboard", "Dashboard showing 357 real records, 11 unique domains, time range and DB statistics, plus Search & Filters panel."],
+      ["Fig. 3", "Browser & Profile Selection", "Six supported browsers with detection status and manual profile path input."],
+      ["Fig. 4", "Chain of Custody", "Per-evidence custody event log on the evidence detail page."],
+      ["Fig. 5", "Threat Intelligence Dashboard", "Offline scan results and opt-in VirusTotal status."],
+      ["Fig. 6", "AI Investigation Assistant", "Offline assistant answering from local evidence facts."],
+      ["Fig. 7", "Forensic Report", "Generated PDF with evidence inventory, timeline and limitations."]
+    ]},
+
+    {"type": "page_break"},
+    {"type": "heading", "level": 1, "text": "TABLE OF CONTENTS"},
+    {"type": "table", "style": "Table Grid", "header": ["Section", "Title", "Page"], "rows": [
+      ["1", "Abstract", "2"], ["2", "Keywords", "2"], ["3", "List of Abbreviations", "2"],
+      ["4", "List of Figures", "3"], ["5", "Table of Contents", "3"],
+      ["6", "Tools & Methodology", "4"], ["7", "Flowchart", "5"],
+      ["8", "Results with Screenshots", "6"], ["9", "Conclusion", "8"],
+      ["10", "Future Work", "8"], ["11", "References", "9"]
+    ]},
+    {"type": "paragraph", "text": "Note: page numbers are indicative; the document is generated as a Word file and Word will update fields on open."},
+
+    {"type": "page_break"},
+    {"type": "heading", "level": 1, "text": "1. TOOLS & METHODOLOGY"},
+    {"type": "heading", "level": 2, "text": "1.1 Tools Used"},
+    {"type": "table", "style": "Table Grid", "header": ["Tool", "Use in this project"], "rows": [
+      ["Python 3.11 (.venv)", "Application runtime; all backend modules."],
+      ["Flask 3.0.3", "Web framework: routes, templates, sessions, auth guard, CSRF."],
+      ["SQLite", "Two databases: browser_history_store.db (legacy visits) and evidence.db (evidence, cases, audit)."],
+      ["pandas 2.2.2 / openpyxl 3.1.5", "CSV/Excel data handling for uploads and exports."],
+      ["reportlab 4.2.0", "PDF generation (legacy report + professional forensic report)."],
+      ["Chart.js (local bundle)", "Interactive activity charts, fully offline."],
+      ["Playwright + Chromium", "Real browser UI testing of every feature."],
+      ["Werkzeug security", "Password hashing; secure path helpers."],
+      ["Git / .gitignore", "Secret and runtime-data hygiene."]
+    ]},
+    {"type": "heading", "level": 2, "text": "1.2 Methodology"},
+    {"type": "numbered_list", "items": [
+      "Audit: inspected the entire existing project — Flask backend, routes, templates, databases, upload folder — and wrote PHASE0_AUDIT_REPORT.md with 10 identified issues and a 10-phase plan.",
+      "Preservation first: created full backups with SHA-256 manifests before any code or DB change; recorded baseline of 83 upload hashes and DB row checksums.",
+      "Phase 1 cleanup: archived Phase 1 test rows/files (Option B), restored root evidence.db from baseline, fixed root-path analysis_sessions bug, introduced test isolation via FORENSICS_TEST_DB + FORENSICS_UPLOAD_DIR.",
+      "Additive upgrades only: each phase added new tables/modules without altering existing rows (cases, custody, threat findings, IP findings, AI interactions, investigators, audit log).",
+      "Per-phase loop: fresh backup → implementation → real Chromium UI tests → baseline compare → changelog. Any mismatch stops the work.",
+      "Verification: 29/29 Phase 8 checks, 40/40 final regression; baseline exact match after every phase and at the end.",
+      "Documentation: README.md, FINAL_REPORT.md, phase changelogs, and this report."
+    ]},
+
+    {"type": "page_break"},
+    {"type": "heading", "level": 1, "text": "2. FLOWCHART"},
+    {"type": "paragraph", "text": "System flow (textual flowchart):"},
+    {"type": "paragraph", "text": "Start → Login (auth.json hash) → Dashboard (DB-backed statistics)\n→ Evidence acquisition: [Browser history import (read-only, permission confirmed)] OR [CSV/JSON upload]\n→ SHA-256 hashing + original preserved in uploads/ + chain-of-custody entry\n→ Analysis: chronological timeline / search & filters / duplicate detection (read-only)\n→ Enrichment (optional): offline URL heuristics → opt-in VirusTotal; evidence IP extraction → opt-in geolocation; AI assistant (offline by default)\n→ Case management: case ID, evidence linking, notes, roles, multi-device comparison\n→ Report generation: PDF / CSV / JSON with hashes, findings, methodology, limitations\n→ Integrity verification: SHA-256 recheck against baseline → End."},
+    {"type": "paragraph", "text": "Safety rule enforced throughout: original evidence is never modified; all analysis uses working copies; suspicious URLs are never visited automatically."},
+
+    {"type": "page_break"},
+    {"type": "heading", "level": 1, "text": "3. RESULTS WITH SCREENSHOTS"},
+    {"type": "paragraph", "text": "Screenshots are to be captured from the running application at http://127.0.0.1:5000 (login: admin / TestPass123) and placed against the following figure captions. Each caption below records the verified real behaviour."},
+    {"type": "table", "style": "Table Grid", "header": ["Figure", "Verified observation"], "rows": [
+      ["Fig. 2 — Dashboard", "357 Records, 11 Unique Domains, 2026-08-18 03:44:20 → 2026-08-22 05:58:43, 357 Store records, 35 Unique URLs, 357 Event count, 48 Duplicate Groups (read-only), 357 DB Visits, 210 DB Evidence Items, 495 DB Evidence Records."],
+      ["Fig. 3 — Browser selection", "Six browsers listed: Google Chrome (2 profiles detected), Microsoft Edge (1 profile detected), Brave (installed, no history profile yet), Opera, Vivaldi, Mozilla Firefox (1 MSIX profile detected); manual profile path input available."],
+      ["Fig. 4 — Chain of custody", "Evidence detail page shows SHA-256, preserved file download and custody events (imported / linked_to_case)."],
+      ["Fig. 5 — Threat Intel", "Offline scan reports risk scores and verdicts per domain; VirusTotal shows 'not configured' without a key (graceful, no crash)."],
+      ["Fig. 6 — AI Assistant", "Offline badge ACTIVE; question 'summarize activity' returns CONFIRMED FACTS (210 evidence items, 495 records, top domains) with ASSUMPTION clearly separated; no data sent."],
+      ["Fig. 7 — Forensic PDF", "PDF contains case info, evidence hashes, timeline, findings, methodology, limitations; long URLs wrap inside cells without mixing columns."]
+    ]},
+    {"type": "paragraph", "text": "Test evidence (all real, isolated): Phase 1 23/23 UI + 9/9 API; Phase 2 8/8; Phase 3 5/5; Phase 4 4/4; Phase 5 3/3; Phase 6 4/4; Phase 7 5/5; Phase 8 29/29; Phase 9 40/40. Final baseline: 83 hashes, 35 URLs, 357 visits, 210 evidence, 495 records — exact match."},
+
+    {"type": "page_break"},
+    {"type": "heading", "level": 1, "text": "4. CONCLUSION"},
+    {"type": "paragraph", "text": "The project successfully transforms an existing timeline generator into a functional digital forensics investigation platform. All planned modules were implemented and verified through the real browser interface: dashboard with live statistics, browser/profile import, evidence preservation with SHA-256, timeline and charts, search and filters, cases and custody, multi-device comparison, role-based access, threat and IP intelligence, a grounded AI assistant, forensic reports, and security controls. Every phase was backed up and tested; the original evidence baseline was preserved exactly. The tool is usable locally with a single launcher command and requires no external API key for its offline features."},
+
+    {"type": "heading", "level": 1, "text": "5. FUTURE WORK"},
+    {"type": "bullet_list", "items": [
+      "Add OCR support for evidence images and screenshots.",
+      "Add timeline correlation across more devices with automatic event clustering.",
+      "Add a graphical drag-and-drop case board for investigators.",
+      "Optional integration with additional threat-intel providers via the same key-in-environment pattern.",
+      "Multi-user deployment with a production WSGI server and database-backed accounts.",
+      "Export chain-of-custody as a standalone signed PDF for court presentation."
+    ]},
+
+    {"type": "heading", "level": 1, "text": "6. REFERENCES"},
+    {"type": "numbered_list", "items": [
+      "Flask documentation — https://flask.palletsprojects.com/",
+      "Werkzeug security utilities — https://werkzeug.palletsprojects.com/",
+      "SQLite documentation — https://www.sqlite.org/docs.html",
+      "ReportLab user guide — https://www.reportlab.com/docs/reportlab-userguide.pdf",
+      "Chart.js documentation — https://www.chartjs.org/docs/latest/",
+      "Playwright documentation — https://playwright.dev/python/docs/intro",
+      "OWASP CSRF Prevention Cheat Sheet — https://cheatsheetseries.owasp.org/",
+      "NIST Guide to Integrating Forensic Techniques into Incident Response (SP 800-86) — https://csrc.nist.gov/",
+      "VirusTotal API documentation — https://docs.virustotal.dev/",
+      "Mozilla Firefox profile documentation — https://support.mozilla.org/en-US/kb/profiles-where-firefox-stores-user-data"
+    ]}
+  ]
+}

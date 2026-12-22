@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Audit Log | Forensics Platform{% endblock %}
+{% block content %}
+<div class="card" style="max-width:1000px;margin:0 auto">
+  <h2>📜 Security Audit Log</h2>
+  <p class="sub">Recent security-relevant actions recorded locally (login, rejected CSRF tokens).</p>
+  <table>
+    <thead><tr><th>Time (UTC)</th><th>Actor</th><th>Action</th><th>Detail</th></tr></thead>
+    <tbody>
+      {% for e in entries %}
+      <tr><td class="nowrap">{{ e.timestamp[:19] }}</td><td>{{ e.actor }}</td><td>{{ e.action }}</td><td>{{ e.detail }}</td></tr>
+      {% else %}<tr><td colspan="4" style="color:#6b7280">No audit events yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

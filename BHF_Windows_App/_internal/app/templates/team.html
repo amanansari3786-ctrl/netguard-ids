@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Team & Roles | Forensics Platform{% endblock %}
+{% block content %}
+<div class="card" style="max-width:900px;margin:0 auto">
+  <h2>👥 Investigators &amp; Roles</h2>
+  <p class="sub">Your role: <strong>{{ role }}</strong>. Roles: admin (full), investigator (full except roles), viewer (read-only).</p>
+  {% if message %}<div class="flash flash-success">{{ message }}</div>{% endif %}
+
+  {% if can_manage %}
+  <form method="POST" action="/team" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="text" name="username" placeholder="Username" required>
+    <select name="role">
+      <option value="investigator">investigator</option>
+      <option value="viewer">viewer</option>
+      <option value="admin">admin</option>
+    </select>
+    <button type="submit" class="btn btn-sm btn-primary">Set role</button>
+  </form>
+  {% endif %}
+
+  <table>
+    <thead><tr><th>Username</th><th>Role</th><th>Created</th></tr></thead>
+    <tbody>
+      {% for r in investigators %}
+      <tr><td>{{ r.username }}</td><td>{{ r.role }}</td><td class="nowrap">{{ r.created_at[:19] }}</td></tr>
+      {% else %}<tr><td colspan="3" style="color:#6b7280">No role overrides — default role is admin for the account owner.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

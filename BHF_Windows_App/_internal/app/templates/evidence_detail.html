@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Evidence Details | Browser History Forensics{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:1200px;margin:0 auto">
+  <h2>📄 Evidence Detail: {{ evidence.id[:8] }}</h2>
+  <p class="sub">Source: {{ evidence.source_type | replace('_', ' ') }}</p>
+
+  <div class="card" style="background:#f3f4f6;padding:16px;border-radius:8px">
+    <p style="margin:0 0 8px"><strong>Evidence ID:</strong> <code>{{ evidence.id }}</code></p>
+    <p style="margin:0 0 8px"><strong>Source type:</strong> {{ evidence.source_type | replace('_', ' ') }}</p>
+    <p style="margin:0 0 8px"><strong>Browser:</strong> {{ evidence.browser_name or "—" }}</p>
+    <p style="margin:0 0 8px"><strong>Profile:</strong> {{ evidence.profile_name or "—" }}</p>
+    <p style="margin:0 0 8px"><strong>Original filename:</strong> {{ evidence.original_name or "—" }}</p>
+    <p style="margin:0 0 8px"><strong>SHA-256 (file):</strong> {{ evidence.sha256 }}</p>
+    <p style="margin:0 0 8px"><strong>Total records:</strong> {{ evidence.total_records }}</p>
+    <p style="margin:0 0 8px"><strong>Import timestamp:</strong> {{ evidence.import_timestamp }}</p>
+    <p style="margin:0 0 8px"><strong>Processing status:</strong> {{ evidence.processing_status }}</p>
+  </div>
+
+  <div class="table-wrap" style="margin-top:12px">
+    <table style="font-size:13px">
+      <thead>
+        <tr><th>#</th><th>Date &amp; Time</th><th>URL</th><th>Website</th><th>Title</th></tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td class="num">{{ loop.index }}</td>
+          <td class="nowrap">{{ r.timestamp or "—" }}</td>
+          <td>{{ r.url }}</td>
+          <td><code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:13px">{{ r.domain or "—" }}</code></td>
+          <td>{{ r.title or "—" }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="color:#6b7280">No records in this evidence item.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+    <a href="{{ url_for('main.evidence', type=evidence.source_type) }}" class="btn btn-ghost">← Back to evidence list</a>
+  </div>
+
+  {% if custody_log %}
+  <h3 style="margin-top:20px">⛓️ Chain of Custody</h3>
+  <table style="font-size:13px">
+    <thead><tr><th>Time (UTC)</th><th>Action</th><th>Actor</th><th>Case</th><th>Detail</th></tr></thead>
+    <tbody>
+      {% for c in custody_log %}
+      <tr><td class="nowrap">{{ c.timestamp[:19] }}</td><td>{{ c.action }}</td><td>{{ c.actor }}</td><td>{{ c.case_id or '—' }}</td><td>{{ c.detail }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

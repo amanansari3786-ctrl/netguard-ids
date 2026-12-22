@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Browser / Profile Selection | Browser History Forensics{% endblock %}
+{% block content %}
+<div class="card" style="max-width:920px;margin:0 auto">
+  <h2>📂 Browser &amp; Profile Selection</h2>
+  <p class="sub">
+    Import a browser's native history database <strong>read-only</strong> — real recorded visits only,
+    no fabricated data. Only analyse history you own or are authorised to examine.
+  </p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container" style="margin-bottom:12px">
+        {% for category, message in messages %}<div class="flash flash-{{ category }}">{{ message }}</div>{% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div style="display:flex;gap:10px;align-items:center;margin-bottom:16px;flex-wrap:wrap">
+    <a href="/browse-all" class="btn btn-success">🌐 Import All Browsers (real history)</a>
+    <span class="sub">Reads Firefox + Chrome + Edge + Brave profiles read-only — no sample data.</span>
+  </div>
+
+  <form method="POST" action="/select-browser" id="browser-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div>
+        <label><strong>Browser</strong></label>
+        <select name="browser" id="browser-select" required style="min-width:280px" onchange="filterProfiles()">
+          <option value="">— choose —</option>
+          {% for b in browsers %}
+          <option value="{{ b.name }}" data-db="{{ b.db }}">
+            {{ b.name }} — {% if b.found %}{{ b.count }} profile(s) detected{% elif b.installed %}installed, no history profile yet{% else %}not detected on this PC{% endif %}
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label><strong>Profile folder</strong> (auto-detected profiles):</label>
+        <select name="profile" id="profile-select" style="min-width:420px">
+          <option value="">— choose —</option>
+          {% for name, opts in profiles.items() %}
+            {% for p in opts %}
+            <option value="{{ p }}" data-browser="{{ name }}">{{ p }}</option>
+            {% endfor %}
+          {% endfor %}
+        </select>
+        <p class="sub" style="margin-top:6px">
+          Selected browser expects history database: <code id="db-hint">—</code>
+        </p>
+      </div>
+      <div>
+        <label><strong>Or paste a profile folder path manually</strong> (for Firefox / Brave profiles not auto-detected):</label>
+        <input type="text" name="manual_profile" placeholder="C:\Users\...\Mozilla\Firefox\Profiles\xxxx.default-release" style="width:100%;min-width:420px">
+        <p class="sub" style="margin-top:6px">
+          If pasted, this path is used instead of the dropdown. Example Firefox:
+          <code>%APPDATA%\Mozilla\Firefox\Profiles\...\places.sqlite</code> lives inside that folder.
+        </p>
+      </div>
+      <div><button type="submit" class="btn btn-primary">Continue →</button></div>
+    </div>
+  </form>
+</div>
+<script>
+  function filterProfiles() {
+    var sel = document.getElementById('browser-select');
+    var prof = document.getElementById('profile-select');
+    var chosen = sel.options[sel.selectedIndex];
+    document.getElementById('db-hint').textContent = chosen && chosen.dataset.db ? chosen.dataset.db : '—';
+    var name = chosen ? chosen.value : '';
+    for (var i = 0; i < prof.options.length; i++) {
+      var o = prof.options[i];
+      if (!o.dataset.browser) continue;
+      o.disabled = (o.dataset.browser !== name);
+      o.hidden = o.disabled;
+    }
+    prof.value = '';
+  }
+  filterProfiles();
+</script>
+{% endblock %}

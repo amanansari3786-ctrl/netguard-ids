@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | Forensics Platform</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body style="background:#0b1220">
+  <main class="container" style="max-width:440px;margin-top:10vh">
+    <div class="card" style="padding:32px">
+      <h2 style="margin:0 0 6px">🔐 Investigator Sign-in</h2>
+      <p class="sub" style="margin:0 0 20px">Authorised access only. All activity is for forensic analysis of evidence you are permitted to examine.</p>
+      {% if error %}<div class="flash flash-error" role="alert">{{ error }}</div>{% endif %}
+      <form method="POST" action="{{ url_for('auth.login') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="next" value="{{ next_target }}">
+        <label>Username<br><input type="text" name="username" required autofocus style="width:100%;margin:6px 0 14px"></label>
+        <label>Password<br><input type="password" name="password" required style="width:100%;margin:6px 0 18px"></label>
+        <button type="submit" class="btn btn-primary" style="width:100%">Sign in</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

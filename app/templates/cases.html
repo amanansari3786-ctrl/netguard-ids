@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Cases | Forensics Platform{% endblock %}
+{% block content %}
+<div class="card" style="max-width:1100px;margin:0 auto">
+  <h2>🗂️ Investigation Cases</h2>
+  <p class="sub">Create a case, link multiple evidence items, record investigator notes and status.</p>
+
+  <form method="POST" action="/cases" style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:16px 0">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label>Case title<br><input type="text" name="title" required style="min-width:260px"></label>
+    <label>Investigator<br><input type="text" name="investigator" placeholder="optional"></label>
+    <label>Notes<br><input type="text" name="notes" placeholder="optional"></label>
+    <button type="submit" class="btn btn-primary">Create case</button>
+  </form>
+
+  <table>
+    <thead><tr><th>Case ID</th><th>Title</th><th>Status</th><th>Investigator</th><th>Evidence</th><th>Created</th></tr></thead>
+    <tbody>
+      {% for c in cases %}
+      <tr>
+        <td><a href="/cases/{{ c.case_id }}">{{ c.case_id }}</a></td>
+        <td>{{ c.title }}</td>
+        <td>{{ c.status }}</td>
+        <td>{{ c.investigator }}</td>
+        <td>{{ c.evidence_count }}</td>
+        <td class="nowrap">{{ c.created_at }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" style="color:#6b7280">No cases yet. Create one above.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

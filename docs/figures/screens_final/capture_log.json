@@ -1,0 +1,121 @@
+[
+  {
+    "file": "fig_dashboard.png",
+    "path": "/",
+    "status": "FAIL",
+    "marker": true,
+    "login": false,
+    "leaks": [],
+    "clipped": [
+      "MAIN.main",
+      "FORM.",
+      "LABEL.sub",
+      "INPUT.",
+      "SELECT.",
+      "DIV.card-grid",
+      "DIV.card",
+      "DIV.timeline-chart"
+    ],
+    "bytes": 88880,
+    "body_len": 2111
+  },
+  {
+    "file": "fig_browsers.png",
+    "path": "/select-browser",
+    "status": "OK",
+    "marker": true,
+    "login": false,
+    "leaks": [],
+    "clipped": [],
+    "bytes": 68985,
+    "body_len": 1551
+  },
+  {
+    "file": "fig_cases.png",
+    "path": "/cases",
+    "status": "OK",
+    "marker": true,
+    "login": false,
+    "leaks": [],
+    "clipped": [],
+    "bytes": 47047,
+    "body_len": 548
+  },
+  {
+    "file": "fig_threats.png",
+    "path": "/threats",
+    "status": "OK",
+    "marker": true,
+    "login": false,
+    "leaks": [],
+    "clipped": [],
+    "bytes": 62476,
+    "body_len": 936
+  },
+  {
+    "file": "fig_assistant.png",
+    "path": "/assistant",
+    "status": "OK",
+    "marker": true,
+    "login": false,
+    "leaks": [],
+    "clipped": [],
+    "bytes": 64525,
+    "body_len": 1061
+  },
+  {
+    "file": "fig_reports.png",
+    "path": "/reports/forensic",
+    "status": "OK",
+    "marker": true,
+    "login": false,
+    "leaks": [],
+    "clipped": [],
+    "bytes": 52024,
+    "body_len": 755
+  },
+  {
+    "file": "fig_audit.png",
+    "path": "/audit",
+    "status": "OK",
+    "marker": true,
+    "login": false,
+    "leaks": [],
+    "clipped": [],
+    "bytes": 42411,
+    "body_len": 486
+  },
+  {
+    "file": "fig_ipintel.png",
+    "path": "/ip-intel",
+    "status": "OK",
+    "marker": true,
+    "login": false,
+    "leaks": [],
+    "clipped": [],
+    "bytes": 54657,
+    "body_len": 769
+  },
+  {
+    "file": "fig_team.png",
+    "path": "/team",
+    "status": "OK",
+    "marker": true,
+    "login": false,
+    "leaks": [],
+    "clipped": [],
+    "bytes": 43881,
+    "body_len": 508
+  },
+  {
+    "file": "fig_timeline.png",
+    "path": "/timeline",
+    "status": "OK",
+    "marker": true,
+    "login": false,
+    "leaks": [],
+    "clipped": [],
+    "bytes": 56662,
+    "body_len": 597
+  }
+]

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Evidence | Browser History Forensics{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:900px;margin:0 auto">
+  <h2>📂 CSV / JSON Upload</h2>
+  <p class="sub">
+    Upload a browser history export in <strong>.csv</strong> or <strong>.json</strong>.
+    The <em>original file is kept unchanged</em> in <code>uploads/</code> — we read it
+    into memory and never modify it. The file then appears in the evidence tab.
+  </p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container" style="margin-bottom:12px">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <form method="POST" action="/upload" enctype="multipart/form-data" id="upload-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="drop-zone" id="drop-zone" for="upload-input" style="border:2px dashed #475569; border-radius:8px; padding:24px; text-align:center; cursor:pointer; display:block">
+      <input type="file" id="upload-input" name="upload" accept=".csv,.json,.jsonl" required style="display:none">
+      <div style="font-size:32px">📂</div>
+      <div style="font-weight:600">Click to browse / drop a file</div>
+      <div style="color:#6b7280">Supported: .csv, .json, .jsonl</div>
+    </label>
+    <div id="file-name" style="margin-top:8px;color:#475569;font-size:14px"></div>
+    <button type="submit" class="btn btn-primary" style="margin-top:12px">Upload &amp; Analyze</button>
+  </form>
+
+  <p class="sub" style="margin-top:12px">
+    Or use <a href="/select-browser">Browser / Profile</a> to import directly from
+    Chromium / Firefox native databases.
+  </p>
+</div>
+
+<script>
+(function () {
+  var zone = document.getElementById('drop-zone');
+  var input = document.getElementById('upload-input');
+  var nameEl = document.getElementById('file-name');
+  if (!zone || !input) return;
+
+  zone.addEventListener('click', function (e) {
+    if (e.target !== input) { e.preventDefault(); input.click(); }
+  });
+  zone.addEventListener('dragover', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    zone.style.background = '#e0f2fe';
+  });
+  zone.addEventListener('dragleave', function () { zone.style.background = ''; });
+  zone.addEventListener('drop', function (e) {
+    e.preventDefault(); e.stopPropagation();
+    zone.style.background = '';
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+      input.files = e.dataTransfer.files;
+      nameEl.textContent = 'Selected: ' + e.dataTransfer.files[0].name;
+    }
+  });
+  input.addEventListener('change', function () {
+    nameEl.textContent = input.files && input.files.length ? 'Selected: ' + input.files[0].name : '';
+  });
+})();
+</script>
+{% endblock %}

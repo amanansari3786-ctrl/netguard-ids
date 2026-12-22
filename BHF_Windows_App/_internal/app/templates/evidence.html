@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Evidence | Browser History Forensics{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:1200px;margin:0 auto">
+  <h2>📂 Evidence Management (SHA-256)</h2>
+  <p class="sub">
+    Every evidence item is stored with its file and record hashes, source type,
+    browser name, profile name, original filename, and import timestamp. The
+    original uploaded evidence is never modified — the SHA-256 hash proves
+    integrity.
+  </p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container" style="margin-bottom:12px">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="filters" style="flex-wrap:wrap">
+    <label>Evidence Type</label>
+    <select id="type-select" style="min-width:200px" onchange="location = this.value;">
+      <option value="/evidence?type=local" {% if source_type == 'local' %}selected{% endif %}>Local Computer Evidence</option>
+      <option value="/evidence?type=external_upload" {% if source_type == 'external_upload' %}selected{% endif %}>External Uploaded Evidence</option>
+      <option value="/evidence?type=test" {% if source_type == 'test' %}selected{% endif %}>Test / Demo Evidence</option>
+    </select>
+  </div>
+
+  <div class="table-wrap" style="margin-top:12px">
+    <table style="font-size:13px">
+      <thead>
+        <tr>
+          <th>ID</th><th>Source</th><th>Browser</th><th>Profile</th>
+          <th>Original File</th><th>Hash</th><th>Import Time</th><th>Recs</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in evidence %}
+        <tr>
+          <td class="nowrap">{{ e.id[:8] }}</td>
+          <td>{{ type_labels.get(e.source_type, e.source_type) }}</td>
+          <td>{{ e.browser_name or "—" }}</td>
+          <td>{{ e.profile_name or "—" }}</td>
+          <td>{{ e.original_name or "—" }}</td>
+          <td class="nowrap">{{ e.sha256[:16] }}…</td>
+          <td class="nowrap">{{ e.import_timestamp }}</td>
+          <td class="nowrap">{{ e._record_count }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" style="color:#6b7280">No evidence items yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <p class="sub" style="margin-top:12px">
+    <a href="/" class="btn btn-ghost">← Back to Dashboard</a>
+  </p>
+</div>
+{% endblock %}

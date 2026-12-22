@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Browser History Forensics{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <style>
+    .sidebar { width: 220px; float:left; padding:12px 0; background:#111827; color:#e5e7eb; display:flex; flex-direction:column; }
+    .sidebar .logo { font-family:'Segoe UI',system-ui,sans-serif; color:#f9fafb; font-size:18px; font-weight:700; padding:0 16px 12px; border-bottom:1px solid #1f2937; }
+    .sidebar .logo span { color:#60a5fa; }
+    .sidebar nav { display:flex; flex-direction:column; gap:4px; }
+    .sidebar nav a { color:#d1d5db; text-decoration:none; padding:8px 12px; border-radius:6px; font-size:14px; display:flex; align-items:center; gap:8px; }
+    .sidebar nav a:hover { background:#1f2937; color:#f9fafb; }
+    .sidebar nav a.active { background:#1e3a5f; color:#60a5fa; font-weight:600; }
+    .main { margin-left:220px; padding:16px 20px; }
+    .tab-content { display:none; }
+    .tab-content.active { display:block; }
+    .tab { cursor:pointer; padding:6px 10px; border-radius:6px; font-size:13px; margin-right:4px; color:#6b7280; border:1px solid #e5e7eb; }
+    .tab:hover { background:#f3f4f6; }
+    .tab.active { background:#e0e7ff; color:#4338ca; font-weight:600; border-color:#4338ca; }
+    @media (max-width:900px){ .sidebar { width:100%; flex-direction:row; overflow-x:auto; } .sidebar nav { flex-direction:row; flex-wrap:wrap; } .main { margin-left:0; } }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <div class="logo"><span>🕵️</span>Forensics</div>
+    <nav>
+      <a href="/" class="active">Dashboard</a>
+      <a href="/select-browser">Browser / Profile</a>
+      <a href="/upload">Upload Evidence</a>
+      <a href="/evidence">Evidence (SHA-256)</a>
+      <a href="/cases">Cases</a>
+      <a href="/threats">Threat Intel</a>
+      <a href="/ip-intel">IP Intel</a>
+      <a href="/team">Team &amp; Roles</a>
+      <a href="/reports/forensic">Reports</a>
+      <a href="/audit">Audit Log</a>
+      <a href="/investigate">Investigate</a>
+      <a href="/timeline">Timeline</a>
+      <a href="/reports/pdf">PDF Report</a>
+      <a href="/settings">Settings</a>
+      <a href="/logout">🚪 Logout ({{ session.get('user', 'investigator') }})</a>
+    </nav>
+  </div>
+
+  <main class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-container" style="max-width:1200px;margin-bottom:12px">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <span>Browser History Forensics — educational forensic analysis only</span>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>

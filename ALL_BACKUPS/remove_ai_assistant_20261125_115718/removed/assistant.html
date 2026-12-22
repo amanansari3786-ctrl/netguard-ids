@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}AI Assistant | Forensics Platform{% endblock %}
+{% block content %}
+<div class="card" style="max-width:1000px;margin:0 auto">
+  <h2>🤖 AI Investigation Assistant <span class="badge">{{ 'ON' if enabled else 'OFFLINE' }}</span></h2>
+  <div class="flash flash-{{ 'success' if enabled else 'info' }}">{{ status }}</div>
+  <p class="sub" style="margin-top:12px">
+    <strong>What is sent when enabled:</strong> only aggregate counts, top domains, and (only if you tick the box)
+    up to 50 recent record URLs/titles/timestamps from the local evidence DB. Evidence files are NEVER sent.
+    The AI is instructed to separate confirmed facts from assumptions and never fabricate evidence —
+    verify every claim against the evidence before using it in a report.
+    Configure with {{ enable_env }}=1 and {{ key_env }} (optional AI_BASE_URL / AI_MODEL for any OpenAI-compatible provider).
+  </p>
+
+  <form method="POST" action="/assistant" style="margin:16px 0">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <textarea name="question" placeholder="Ask about the imported evidence..." required style="width:100%;min-height:90px"></textarea>
+    <label style="display:block;margin:8px 0">
+      <input type="checkbox" name="send_records" value="1"> Include up to 50 recent record URLs/titles/timestamps (off by default)
+    </label>
+    <button type="submit" class="btn btn-primary">Ask</button>
+  </form>
+
+  {% if answer %}
+  <div class="card" style="background:#0f172a;color:#e2e8f0;padding:16px">
+    <strong>{{ answer.status|upper }}</strong>
+    <pre style="white-space:pre-wrap;color:#e2e8f0">{{ answer.response }}</pre>
+    {% if answer.sent %}<small>Sent to provider: {{ answer.sent|join(', ') }}</small>{% endif %}
+  </div>
+  {% endif %}
+
+  {% if history %}
+  <h3 style="margin-top:20px">Recent interactions (local log)</h3>
+  <table>
+    <thead><tr><th>Time</th><th>Question</th><th>Status</th></tr></thead>
+    <tbody>{% for h in history %}<tr><td class="nowrap">{{ h.created_at[:19] }}</td><td>{{ h.question[:120] }}</td><td>{{ h.status }}</td></tr>{% endfor %}</tbody>
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

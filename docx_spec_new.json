@@ -1,0 +1,360 @@
+{
+  "page": {
+    "width_mm": 210,
+    "height_mm": 297,
+    "margins_mm": {
+      "top": 22,
+      "bottom": 22,
+      "left": 20,
+      "right": 20
+    }
+  },
+  "header": "Browser History Forensics — Cyber Investigation Platform | Aman Dhobi",
+  "footer": "Educational forensic analysis only — original evidence never modified",
+  "blocks": [
+    {
+      "type": "heading",
+      "text": "BROWSER HISTORY FORENSICS & CYBER INVESTIGATION PLATFORM",
+      "level": 1
+    },
+    {
+      "type": "paragraph",
+      "text": "A Project Report submitted in partial fulfilment of the requirements for the degree / course in Cyber Security"
+    },
+    {
+      "type": "paragraph",
+      "text": "Submitted by: Aman Dhobi — Mangalayatan University, Surat"
+    },
+    {
+      "type": "paragraph",
+      "text": "Academic Year: 2026-2027"
+    },
+    {
+      "type": "heading",
+      "text": "ABSTRACT",
+      "level": 1
+    },
+    {
+      "type": "paragraph",
+      "text": "Browser history is a rich source of digital evidence in cyber investigations. This project upgrades an existing Timeline Generator into a full Flask-based cyber investigation platform through ten additive phases. The platform acquires browser history from six browsers (Chrome, Edge, Brave, Opera, Vivaldi, Firefox — including MSIX Firefox and Brave) by read-only import or CSV/JSON upload, and unifies it in an SQLite evidence store. SHA-256 hashing, byte-for-byte file preservation and a chain-of-custody log protect evidence integrity. Investigation cases, offline threat heuristics, evidence-derived IP intelligence, a default-OFF AI assistant, multi-device comparison, team roles, CSRF protection, an audit log and professional PDF/CSV/JSON forensic reports complete the platform. The original protected baseline (35 URLs, 357 visits, 210 evidence items, 495 records, 83 upload hashes) was verified unchanged after every phase. Real-UI regression reached 40/40 in the final phase."
+    },
+    {
+      "type": "heading",
+      "text": "KEYWORDS",
+      "level": 1
+    },
+    {
+      "type": "paragraph",
+      "text": "Digital forensics; browser history; timeline analysis; SHA-256; chain of custody; threat intelligence; IP intel; AI assistant; Flask; SQLite; CSRF; audit log."
+    },
+    {
+      "type": "heading",
+      "text": "LIST OF ABBREVIATIONS",
+      "level": 1
+    },
+    {
+      "type": "paragraph",
+      "text": "BHF — Browser History Forensics; SHA — Secure Hash Algorithm; CSRF — Cross-Site Request Forgery; IP — Internet Protocol; VT — VirusTotal; AI — Artificial Intelligence; UI — User Interface; API — Application Programming Interface; UTC — Coordinated Universal Time; CSV/JSON — data interchange formats."
+    },
+    {
+      "type": "heading",
+      "text": "LIST OF FIGURES",
+      "level": 1
+    },
+    {
+      "type": "paragraph",
+      "text": "Fig 1. Dashboard — live statistics and analysis. Fig 2. Browser & Profile selection. Fig 3. Investigation Cases. Fig 4. Threat Intelligence. Fig 5. AI Assistant. Fig 6. Forensic Reports. Fig 7. Security Audit Log. Fig 8. IP Intelligence. Fig 9. Team & Roles. Fig 10. Timeline."
+    },
+    {
+      "type": "heading",
+      "text": "TABLE OF CONTENTS",
+      "level": 1
+    },
+    {
+      "type": "paragraph",
+      "text": "1. Tools & Methodology   2. Flowchart   3. System Architecture   4. Features & Modules   5. Results with Screenshots   6. Security & Limitations   7. Conclusion   8. Future Work"
+    },
+    {
+      "type": "heading",
+      "text": "1. TOOLS & METHODOLOGY",
+      "level": 1
+    },
+    {
+      "type": "heading",
+      "text": "1.1 Tools Used",
+      "level": 2
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "Python 3 + Flask (routes, blueprints, Jinja2 templates) and SQLite (evidence + legacy stores).",
+        "HTML/CSS with bundled offline Chart.js (no CDN dependency).",
+        "Playwright (Chromium) for real UI regression on an isolated test DB.",
+        "hashlib SHA-256 for evidence integrity; Werkzeug scrypt for password hashing.",
+        "pandas/openpyxl (CSV), ReportLab + fpdf2 (PDF), python-docx/python-pptx (documentation).",
+        "PyInstaller spec for standalone Windows EXE; .venv + start.bat for one-click portability."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "1.2 Methodology",
+      "level": 2
+    },
+    {
+      "type": "numbered_list",
+      "items": [
+        "Audit: inspected the entire existing project — Flask backend, routes, templates, databases, upload folder.",
+        "Preservation first: full backups with SHA-256 manifests before any code or DB change; baseline recorded.",
+        "Phase 1 cleanup: archived test rows/files, restored baseline evidence, fixed routes, auth, upload and date filters.",
+        "Additive upgrades: each phase added new tables/modules without altering existing rows (cases, custody, threats, IP, AI, audit).",
+        "Per-phase loop: fresh backup → implementation → real Chromium UI tests → baseline compare → changelog.",
+        "Verification: 29/29 Phase 8 checks and 40/40 final regression; baseline hashes matched after every phase.",
+        "Acquisition: read-only import from local browser DBs (six browsers) and CSV/JSON uploads, originals preserved byte-for-byte.",
+        "Documentation: README.md, FINAL_REPORT.md, phase changelogs, this report and the PPT."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "2. FLOWCHART",
+      "level": 1
+    },
+    {
+      "type": "paragraph",
+      "text": "Start → Login (scrypt hash in gitignored auth.json) → Dashboard (DB-backed live statistics) → Evidence acquisition: [Browser history importer — Chrome/Edge/Brave/Opera/Vivaldi/Firefox, read-only] or [CSV/JSON upload] → Parse + normalise (Chromium 1601 epoch, Firefox 1970 epoch) → SQLite unified store → SHA-256 hash + uploads/ preservation → Analysis (timeline / filters / duplicates / threats / IP / AI) → Cases, custody, notes, team roles → Forensic report (PDF/CSV/JSON) → End."
+    },
+    {
+      "type": "paragraph",
+      "text": "Safety rule: original browser databases and uploaded files are NEVER modified; all analysis uses working copies; suspicious findings are observations, not proof."
+    },
+    {
+      "type": "heading",
+      "text": "3. SYSTEM ARCHITECTURE",
+      "level": 1
+    },
+    {
+      "type": "paragraph",
+      "text": "Layered: Flask routes (app/routes.py, auth_routes.py) → Jinja2 templates (app/templates/) → core modules (store.py, custody.py, threat_intel.py, ip_intel.py, ai_assistant.py, multidevice.py, forensic_report.py, csrf.py, audit.py) → SQLite. Adapters normalize Chromium/Firefox history. Every POST is CSRF-checked and audit-logged. The AI assistant is default-OFF and provider-agnostic; no API key is stored in code, DB or logs."
+    },
+    {
+      "type": "heading",
+      "text": "4. FEATURES & MODULES",
+      "level": 1
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "Dashboard: live statistics, inclusive date filters, duplicate detection, top domains, repeated visits, offline charts.",
+        "Browser & Profile Selection: six browsers with detection status; MSIX Firefox and per-user Brave support.",
+        "Evidence: SHA-256 verification, byte-for-byte preservation, custody log.",
+        "Cases: investigation cases, evidence links, notes and status.",
+        "Threat Intel: offline suspicious-URL heuristics; opt-in VirusTotal (domain/IP only, no URL visiting).",
+        "IP Intel: evidence-derived IPs only, with anti-inference disclaimer.",
+        "AI Assistant: OFF by default, grounded in local facts, opt-in recent records only.",
+        "Team & Roles: admin / investigator / viewer; multi-device timeline comparison.",
+        "Reports: forensic PDF/CSV/JSON + legacy exports; audit log of security events."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "5. RESULTS WITH SCREENSHOTS",
+      "level": 1
+    },
+    {
+      "type": "paragraph",
+      "text": "All screenshots below were captured from the running application against the isolated test database (testdata/). No production evidence was modified for these captures."
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Fig 1. Dashboard — live statistics, filters, activity timeline and records.",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "path": "C:/Users/amana/Browser-History-Forensics-WORK/report_screenshots_new/fig2_dashboard.png",
+      "width_mm": 165
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Fig 2. Browser & Profile Selection — six browsers with detection status.",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "path": "C:/Users/amana/Browser-History-Forensics-WORK/report_screenshots_new/fig3_browsers.png",
+      "width_mm": 165
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Fig 3. Investigation Cases list.",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "path": "C:/Users/amana/Browser-History-Forensics-WORK/report_screenshots_new/fig4_cases.png",
+      "width_mm": 165
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Fig 4. Threat Intelligence dashboard.",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "path": "C:/Users/amana/Browser-History-Forensics-WORK/report_screenshots_new/fig5_threats.png",
+      "width_mm": 165
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Fig 5. AI Investigation Assistant (default-OFF, grounded in local facts).",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "path": "C:/Users/amana/Browser-History-Forensics-WORK/report_screenshots_new/fig6_assistant.png",
+      "width_mm": 165
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Fig 6. Professional forensic report download page.",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "path": "C:/Users/amana/Browser-History-Forensics-WORK/report_screenshots_new/fig7_reports.png",
+      "width_mm": 165
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Fig 7. Security Audit Log — local login and CSRF events.",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "path": "C:/Users/amana/Browser-History-Forensics-WORK/report_screenshots_new/fig8_audit.png",
+      "width_mm": 165
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Fig 8. IP Intelligence page.",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "path": "C:/Users/amana/Browser-History-Forensics-WORK/report_screenshots_new/fig9_intel.png",
+      "width_mm": 165
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Fig 9. Team & Roles page.",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "path": "C:/Users/amana/Browser-History-Forensics-WORK/report_screenshots_new/fig10_team.png",
+      "width_mm": 165
+    },
+    {
+      "type": "paragraph",
+      "runs": [
+        {
+          "text": "Fig 10. Investigation Timeline.",
+          "bold": true
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "path": "C:/Users/amana/Browser-History-Forensics-WORK/report_screenshots_new/fig11_timeline.png",
+      "width_mm": 165
+    },
+    {
+      "type": "heading",
+      "text": "5.1 Verified Data",
+      "level": 1
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "Protected baseline (never modified): 35 unique URLs, 357 visits, 210 evidence items, 495 evidence records, 83 original SHA-256 upload hashes — all MATCH after every phase.",
+        "Working database today: 212 evidence items, 496 records, 69 audit-log events, 20 threat findings (test rows isolated in testdata/).",
+        "Real UI regression: Phase 1 23/23 UI + 9/9 API; Phase 2 8/8; Phase 3 5/5; Phase 4 4/4; Phase 5 3/3; Phase 6 4/4; Phase 7 5/5; Phase 8 29/29; Phase 9 final 40/40 — all PASS.",
+        "Live Firefox profile detected (MSIX path): 3,029 places / 4,642 visits, read-only. All UI counters derive from stored records — no fabricated numbers.",
+        "Not exercised with real keys: VirusTotal / IP geolocation / AI provider live calls — the graceful 'not configured' path was verified instead."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "6. SECURITY, ETHICS & LIMITATIONS",
+      "level": 1
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "CSRF enforced on all POSTs; scrypt password hashes; stable secret key; viewer role read-only; path traversal blocked.",
+        "No API keys stored in code/DB/logs; evidence files never sent externally; audit log records security events.",
+        "Browser history is inherently incomplete (deletions, private mode, other devices). No identity or precise location can be concluded from this data alone.",
+        "Heuristic threat findings are observations, not proof; AI output is unverified and must be reviewed against evidence.",
+        "Educational/lab use only — analyse only history you own or are authorised to examine."
+      ]
+    },
+    {
+      "type": "heading",
+      "text": "7. CONCLUSION",
+      "level": 1
+    },
+    {
+      "type": "paragraph",
+      "text": "The project successfully transforms an existing timeline generator into a functional, integrity-preserving digital forensics investigation platform. Ten additive phases delivered multi-browser acquisition, case management, threat and IP intelligence, an opt-in AI assistant, team roles, strong security controls and professional forensic reporting — while the original evidence baseline remained byte-for-byte intact."
+    },
+    {
+      "type": "heading",
+      "text": "8. FUTURE WORK",
+      "level": 1
+    },
+    {
+      "type": "bullet_list",
+      "items": [
+        "Deleted-history recovery from SQLite WAL/journal files.",
+        "Incognito-mode detection and exclusion.",
+        "Graphical drag-and-drop case board for investigators.",
+        "Deeper multi-device event correlation using D3.js."
+      ]
+    }
+  ]
+}

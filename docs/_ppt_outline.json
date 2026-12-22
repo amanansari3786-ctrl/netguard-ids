@@ -1,0 +1,348 @@
+{
+  "ok": true,
+  "slide_size_inches": [
+    13.333,
+    7.5
+  ],
+  "slide_count": 15,
+  "layouts_available": [
+    "Title Slide",
+    "Title and Content",
+    "Section Header",
+    "Two Content",
+    "Comparison",
+    "Title Only",
+    "Blank",
+    "Content with Caption",
+    "Picture with Caption",
+    "Title and Vertical Text",
+    "Vertical Title and Text"
+  ],
+  "slides": [
+    {
+      "index": 0,
+      "layout": "Blank",
+      "texts": [
+        "Browser History Forensics",
+        "A Local Forensic-Style Investigation Support Tool",
+        "Academic Project Presentation  |  Aman Dhobi",
+        "Mangalayatan University, Surat  |  2026-27"
+      ],
+      "tables": [],
+      "images": [],
+      "charts": [],
+      "notes": "This deck follows the report structure. Only implemented and tested features are shown."
+    },
+    {
+      "index": 1,
+      "layout": "Blank",
+      "texts": [
+        "Problem",
+        "Why raw browser history is hard to investigate safely",
+        "Browser History Forensics  |  Aman Dhobi",
+        "2",
+        "\u2022  Raw browser databases are difficult to read without altering them\n\u2022  Earlier prototype overwrote preserved uploads on re-upload\n\u2022  Same-day time filters silently missed records\n\u2022  Two routes competed for the dashboard URL\n\u2022  Charts depended on a CDN; offline use failed\n\u2022  No login, roles or CSRF protection\n\u2022  No cases, custody, threat, IP, assistant or comparison views"
+      ],
+      "tables": [],
+      "images": [],
+      "charts": [],
+      "notes": "These gaps were recorded in the Phase 0 audit before any changes were made."
+    },
+    {
+      "index": 2,
+      "layout": "Blank",
+      "texts": [
+        "Objectives",
+        "Browser History Forensics  |  Aman Dhobi",
+        "3",
+        "\u2022  Preserve originals byte-for-byte with SHA-256\n\u2022  Acquire browser history read-only\n\u2022  Fix upload, filter and routing defects\n\u2022  Search, filter, chart and detect duplicates\n\u2022  Add cases, custody, threat and IP views\n\u2022  Enable opt-in assistant and multi-device comparison\n\u2022  Produce CSV/PDF reports with hashes\n\u2022  Protect the tool with login, roles, CSRF and audit"
+      ],
+      "tables": [],
+      "images": [],
+      "charts": [],
+      "notes": "Each objective maps to a module that was implemented and verified in phase tests."
+    },
+    {
+      "index": 3,
+      "layout": "Blank",
+      "texts": [
+        "Existing Issues (Phase 0)",
+        "Residual gaps before the upgrade",
+        "Browser History Forensics  |  Aman Dhobi",
+        "4"
+      ],
+      "tables": [
+        [
+          [
+            "Area",
+            "Before",
+            "After"
+          ],
+          [
+            "Upload",
+            "Overwrite + double save",
+            "Unique timestamped name, single write"
+          ],
+          [
+            "Filters",
+            "startswith() date bug",
+            "Inclusive range comparison"
+          ],
+          [
+            "Routing",
+            "Duplicate '/' handler",
+            "Single dashboard route"
+          ],
+          [
+            "Security",
+            "No auth / CSRF",
+            "Login, roles, CSRF, audit"
+          ],
+          [
+            "Charts",
+            "CDN dependency",
+            "Local Chart.js bundle"
+          ]
+        ]
+      ],
+      "images": [],
+      "charts": [],
+      "notes": "The Phase 0 audit listed 13 critical and minor gaps; the highest-impact ones are shown."
+    },
+    {
+      "index": 4,
+      "layout": "Blank",
+      "texts": [
+        "Architecture",
+        "Layered local application",
+        "Browser History Forensics  |  Aman Dhobi",
+        "5"
+      ],
+      "tables": [],
+      "images": [
+        {
+          "filename": "image.png",
+          "ext": "png",
+          "size_bytes": 76276
+        }
+      ],
+      "charts": [],
+      "notes": "Data sources feed the Flask layer, which calls core modules and stores results in SQLite. All acquisition is read-only."
+    },
+    {
+      "index": 5,
+      "layout": "Blank",
+      "texts": [
+        "Tech Stack",
+        "Browser History Forensics  |  Aman Dhobi",
+        "6",
+        "\u2022  Python 3.x + Flask 3.x + Jinja2 templates\n\u2022  SQLite 3: evidence DB, legacy store, sessions, findings, audit\n\u2022  Read-only sqlite3 adapters for Firefox and Chromium history\n\u2022  Locally bundled Chart.js for offline charts\n\u2022  ReportLab / CSV / JSON for exports\n\u2022  Playwright headless Chromium for real-browser tests\n\u2022  python-docx / python-pptx / Pillow for documentation\n\u2022  PyInstaller spec and install scripts for Windows"
+      ],
+      "tables": [],
+      "images": [],
+      "charts": [],
+      "notes": "No external chart CDN is required; the tool runs offline except for explicitly enabled optional APIs."
+    },
+    {
+      "index": 6,
+      "layout": "Blank",
+      "texts": [
+        "Core Features",
+        "Browser History Forensics  |  Aman Dhobi",
+        "7",
+        "\u2022  Read-only browser/profile import and CSV/JSON upload\n\u2022  Search, date/domain/browser filters, sorting, pagination\n\u2022  Hour/day/week/month timeline and top domains\n\u2022  Read-only duplicate detection\n\u2022  Cases, chain of custody and multi-device comparison\n\u2022  Offline threat heuristics and evidence-derived IP observations\n\u2022  Forensic PDF, CSV and JSON reports\n\u2022  Login, viewer role, CSRF token and audit log"
+      ],
+      "tables": [],
+      "images": [],
+      "charts": [],
+      "notes": "Every listed feature exists in source and was exercised in phase-wise Playwright tests."
+    },
+    {
+      "index": 7,
+      "layout": "Blank",
+      "texts": [
+        "Forensic Integrity (Flow)",
+        "Browser History Forensics  |  Aman Dhobi",
+        "8"
+      ],
+      "tables": [],
+      "images": [
+        {
+          "filename": "image.png",
+          "ext": "png",
+          "size_bytes": 36547
+        }
+      ],
+      "charts": [],
+      "notes": "Upload -> SHA-256 -> unique name -> store -> verify. 83 original hashes matched after every phase; the schema is additive only."
+    },
+    {
+      "index": 8,
+      "layout": "Blank",
+      "texts": [
+        "Security Design",
+        "Browser History Forensics  |  Aman Dhobi",
+        "9",
+        "\u2022  Login with scrypt password hash in gitignored local auth file\n\u2022  Viewer role is read-only\n\u2022  CSRF token required on every POST (403 on failure)\n\u2022  Safe path resolver blocks directory traversal\n\u2022  SECRET_KEY and API keys come from environment variables\n\u2022  Audit log records login and security events\n\u2022  External enrichment is opt-in and disabled by default\n\u2022  Honest scope: local hardening, not hack-proof or court-certified"
+      ],
+      "tables": [],
+      "images": [],
+      "charts": [],
+      "notes": "Security claims are deliberately limited to what the code implements and tests verified."
+    },
+    {
+      "index": 9,
+      "layout": "Blank",
+      "texts": [
+        "Advanced Modules",
+        "Browser History Forensics  |  Aman Dhobi",
+        "10",
+        "\u2022  Threat Intel: local heuristics, risk score, optional VirusTotal\n\u2022  IP Intel: literal IPs found in evidence text; no visitor inference\n\u2022  AI Assistant: default OFF, provider-agnostic, grounded in DB facts\n\u2022  Cases: link multiple evidence items and record custody events\n\u2022  Multi-device: shared domains across case evidence\n\u2022  Reports: PDF with hashes, timeline, findings and limitations\n\u2022  Audit: security-relevant events in a queryable table"
+      ],
+      "tables": [],
+      "images": [],
+      "charts": [],
+      "notes": "VirusTotal, geolocation and AI provider calls are optional, key-configurable and were not live-tested."
+    },
+    {
+      "index": 10,
+      "layout": "Blank",
+      "texts": [
+        "Demo - Dashboard",
+        "Counters, filters, timeline and recent records (dummy data)",
+        "Browser History Forensics  |  Aman Dhobi",
+        "11"
+      ],
+      "tables": [],
+      "images": [
+        {
+          "filename": "image.png",
+          "ext": "png",
+          "size_bytes": 88880
+        }
+      ],
+      "charts": [],
+      "notes": "Screenshot captured from an isolated dummy DB at 1920x1080. A narrow filter panel remains a known UI limitation."
+    },
+    {
+      "index": 11,
+      "layout": "Blank",
+      "texts": [
+        "Demo - Timeline",
+        "Chronological buckets with sample URLs (dummy data)",
+        "Browser History Forensics  |  Aman Dhobi",
+        "12"
+      ],
+      "tables": [],
+      "images": [
+        {
+          "filename": "image.png",
+          "ext": "png",
+          "size_bytes": 56662
+        }
+      ],
+      "charts": [],
+      "notes": "Timeline view built from the same dummy working set; no real browsing data appears in the screenshot."
+    },
+    {
+      "index": 12,
+      "layout": "Blank",
+      "texts": [
+        "Testing Results",
+        "Real Chromium, isolated test database",
+        "Browser History Forensics  |  Aman Dhobi",
+        "13"
+      ],
+      "tables": [
+        [
+          [
+            "Phase",
+            "Focus",
+            "Result"
+          ],
+          [
+            "P1",
+            "Core + API",
+            "23/23 UI + 9/9 API"
+          ],
+          [
+            "P2",
+            "Cases",
+            "8/8"
+          ],
+          [
+            "P3",
+            "Threat",
+            "5/5"
+          ],
+          [
+            "P4",
+            "IP Intel",
+            "4/4"
+          ],
+          [
+            "P5",
+            "Assistant",
+            "3/3"
+          ],
+          [
+            "P6",
+            "Comparison",
+            "4/4"
+          ],
+          [
+            "P7",
+            "Reports",
+            "5/5"
+          ],
+          [
+            "P8",
+            "Security",
+            "29/29"
+          ],
+          [
+            "P9",
+            "Final regression",
+            "40/40"
+          ]
+        ]
+      ],
+      "images": [],
+      "charts": [],
+      "notes": "Phase counts are not summed into a grand total; the final regression 40/40 is the authoritative end-to-end result."
+    },
+    {
+      "index": 13,
+      "layout": "Blank",
+      "texts": [
+        "Limitations and Future Scope",
+        "Browser History Forensics  |  Aman Dhobi",
+        "14",
+        "Limitations",
+        "\u2022  Optional APIs not live-tested\n\u2022  No SECRET_KEY -> logout on restart\n\u2022  Single-user; filter panel clips on smaller screens\n\u2022  Dashboard counters use different scopes\n\u2022  Baseline change 212/496 awaits owner decision",
+        "Future scope",
+        "\u2022  Responsive layout\n\u2022  Signed custody export\n\u2022  Per-case access control\n\u2022  Independent hash verifier\n\u2022  Consent-based live enrichment"
+      ],
+      "tables": [],
+      "images": [],
+      "charts": [],
+      "notes": "The tool is described as forensic-style investigation support, not court-admissible or hack-proof."
+    },
+    {
+      "index": 14,
+      "layout": "Blank",
+      "texts": [
+        "Conclusion & Q&A",
+        "Questions welcome",
+        "Browser History Forensics  |  Aman Dhobi",
+        "15",
+        "\u2022  Local forensic-style support tool built from a flawed prototype\n\u2022  Read-only acquisition, SHA-256 preservation, additive schema\n\u2022  Baseline re-verified after every phase; final regression 40/40\n\u2022  Step 1 change fully documented; decision pending\n\u2022  Optional integrations and responsive UI left as future work",
+        "Thank you."
+      ],
+      "tables": [],
+      "images": [],
+      "charts": [],
+      "notes": "Close with the honest status: working tool, documented limitations, no overclaim."
+    }
+  ]
+}

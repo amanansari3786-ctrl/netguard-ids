@@ -1,0 +1,215 @@
+/* Modern dark cybersecurity dashboard styles */
+
+:root {
+  --bg: #0b0f1a;
+  --bg-2: #111827;
+  --surface: #1e293b;
+  --surface-2: #273549;
+  --surface-3: #334155;
+  --border: #334155;
+  --border-2: #475569;
+  --text: #e5e7eb;
+  --text-dim: #9ca3af;
+  --primary: #3b82f6;
+  --primary-bg: #1d4ed8;
+  --accent: #22c55e;
+  --accent-bg: #166534;
+  --danger: #ef4444;
+  --radius: 8px;
+  --shadow: 0 4px 14px rgba(0,0,0,.25);
+  --font: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+}
+
+/* sidebar */
+.sidebar {
+  width: 230px; float: left; padding: 12px 0;
+  background: var(--bg-2); color: var(--text);
+  display: flex; flex-direction: column;
+  border-right: 1px solid var(--border);
+}
+.sidebar .logo {
+  font-family: var(--font); color: #f9fafb; font-size: 18px; font-weight: 700;
+  padding: 0 16px 12px; border-bottom: 1px solid var(--border);
+}
+.sidebar .logo span { color: var(--primary); }
+.sidebar nav { display: flex; flex-direction: column; gap: 2px; }
+.sidebar nav a {
+  color: var(--text-dim); text-decoration: none; padding: 9px 14px;
+  border-radius: var(--radius); font-size: 14px; display: flex; align-items: center; gap: 10px;
+}
+.sidebar nav a:hover { background: var(--surface-2); color: #f9fafb; }
+.sidebar nav a.active { background: var(--primary-bg); color: #bfdbfe; font-weight: 600; }
+.main { margin-left: 230px; padding: 16px 20px; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+.tab {
+  cursor: pointer; padding: 6px 10px; border-radius: 6px; font-size: 13px;
+  margin-right: 4px; color: var(--text-dim); border: 1px solid var(--border);
+}
+.tab:hover { background: var(--surface); }
+.tab.active { background: var(--primary); color: #0b0f1a; font-weight: 600; border-color: var(--primary); }
+@media (max-width: 900px) {
+  .sidebar { width: 100%; flex-direction: row; overflow-x: auto; border-right: none; }
+  .sidebar nav { flex-direction: row; flex-wrap: wrap; }
+  .main { margin-left: 0; }
+}
+
+/* cards */
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px 20px; margin-bottom: 16px; box-shadow: var(--shadow);
+}
+.card h2 { margin: 0 0 6px; font-size: 20px; color: #f9fafb; }
+.card .sub { margin: 0 0 14px; font-size: 14px; color: var(--text-dim); }
+.card p { margin: 0 0 10px; }
+.card p:last-child { margin-bottom: 0; }
+
+/* stats */
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+.stat {
+  text-align: center;
+  padding: 14px;
+  border-radius: 8px;
+  background: #f9fafb;
+  border: 1px solid var(--border);
+}
+.stat .number { font-size: 28px; font-weight: 700; color: var(--primary); }
+.stat .label { font-size: 13px; color: var(--text-dim); }
+
+/* badges */
+.badge {
+  display: inline-block; background: var(--primary-bg); color: #fff;
+  padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600;
+}
+.badge.green { background: #166534; }
+.badge.red { background: #991b1b; }
+.badge.amber { background: #92400e; }
+
+/* timeline */
+.timeline-chart { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.timeline-chart canvas { width: 100% !important; height: auto !important; max-height: 300px; }
+
+/* table */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 640px; }
+thead th {
+  background: var(--surface-2); color: #f9fafb; font-weight: 600;
+  text-align: left; padding: 10px 12px; border-bottom: 2px solid var(--border);
+}
+tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+tbody tr:hover { background: var(--surface-2); }
+code {
+  background: var(--surface-3); color: #93c5fd; padding: 1px 6px; border-radius: 4px; font-size: 13px;
+}
+
+/* upload */
+.drop-zone {
+  border: 2px dashed var(--border-2); border-radius: var(--radius); padding: 24px;
+  text-align: center; cursor: pointer; background: var(--surface);
+}
+.drop-zone:hover { border-color: var(--primary); background: var(--surface-2); }
+.drop-zone input { display: none; }
+
+/* flashes */
+.flash-container { max-width: 1200px; margin-bottom: 12px; }
+.flash { padding: 10px 14px; border-radius: var(--radius); margin-bottom: 8px; font-size: 14px; border: 1px solid; }
+.flash-error { background: #7f1d1d; color: #fecaca; border-color: #b91c1c; }
+.flash-success { background: #14532d; color: #bbf7d0; border-color: #15803d; }
+.flash-info { background: #1e3a5f; color: #bfdbfe; border-color: #1d4ed8; }
+
+/* footer */
+.footer {
+  text-align: center; padding: 18px; color: var(--text-dim); font-size: 13px;
+  margin-top: 16px; border-top: 1px solid var(--border);
+}
+
+/* filters */
+.filters {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px;
+  min-width: 0;
+}
+.filters label { font-size: 13px; font-weight: 600; color: var(--text-dim); }
+.filters input, .filters select {
+  padding: 8px 10px; border: 1px solid var(--border-2); border-radius: 6px;
+  font-size: 14px; background: var(--surface); color: var(--text);
+}
+
+/* Search & Filters: keep every control inside its card at any width.
+   .upload-wrap's right column is only 320px, so a fixed flex-basis or
+   min-width on inputs made them overflow — let each item shrink instead. */
+.filters-card { min-width: 0; overflow: hidden; }
+.filters-card .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.filters-card .filter-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  align-items: end;
+  width: 100%;
+  min-width: 0;
+}
+.filters-card .filter-form > input,
+.filters-card .filter-form > select { width: 100%; min-width: 0; max-width: 100%; }
+.filters-card .date-field {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0;
+}
+.filters-card .date-field input {
+  width: 100%; min-width: 0; max-width: 100%;
+  font-size: 13px; padding: 7px 8px;
+}
+.filters-card .filter-actions {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  align-self: end; min-width: 0;
+}
+.filters-card .filter-actions .btn { margin: 0; }
+@media (max-width: 900px) {
+  .filters-card .filter-form { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+}
+@media (max-width: 520px) {
+  .filters-card .filter-form { grid-template-columns: 1fr; }
+}
+
+/* buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+  border-radius: 6px; border: 1px solid var(--border-2); background: var(--surface);
+  color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer;
+  transition: background .15s, border-color .15s, transform .05s; text-decoration: none;
+}
+.btn:hover { border-color: var(--primary); color: #f9fafb; }
+.btn-primary { background: var(--primary); border-color: var(--primary); color: #0b0f1a; }
+.btn-primary:hover { background: #2563eb; }
+.btn-success { background: var(--accent); border-color: var(--accent); color: #0b0f1a; }
+.btn-success:hover { background: #16a34a; }
+.btn-error { background: var(--danger); border-color: var(--danger); color: #fff; }
+.btn-error:hover { background: #dc2626; }
+.btn-ghost { background: transparent; }
+.btn-sm { padding: 6px 10px; font-size: 13px; }
+
+/* uploads page */
+.upload-wrap { display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start; }
+@media (max-width: 900px) { .upload-wrap { grid-template-columns: 1fr; } }
+
+/* permission */
+.permission-card {
+  background: #f3f4f6; padding: 16px; border-radius: 8px;
+  border: 1px solid var(--border-2);
+}
+
+/* Phase 8: professional forensic hardening touches */
+input, select, textarea { background:#0f172a; color:#e5e7eb; border:1px solid #334155; border-radius:6px; padding:7px 9px; }
+input:focus, select:focus, textarea:focus { outline:2px solid #3b82f6; outline-offset:0; }
+table th { background:#1e3a5f; color:#e5e7eb; }
+code { color:#93c5fd; }
+.badge { display:inline-block; background:#1e3a5f; color:#93c5fd; padding:2px 8px; border-radius:10px; font-size:12px; }
+h2, h3 { color:#f8fafc; }

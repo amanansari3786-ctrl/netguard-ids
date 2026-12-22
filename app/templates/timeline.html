@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Timeline | Browser History Forensics{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:1200px;margin:0 auto">
+  <h2>⏳ Forensic Chronological Timeline</h2>
+  <p class="sub">
+    Interactive chronological view of browsing activity. Grouped by
+    <strong>{{ bucket }}</strong> with a bar chart of records per bucket.
+  </p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container" style="margin-bottom:12px">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="filters" style="flex-wrap:wrap">
+    <form method="GET" action="/timeline" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1 1 320px">
+      <select name="bucket" style="min-width:140px">
+        {% for b in ['hour','day','week','month'] %}
+        <option value="{{ b }}" {% if bucket == b %}selected{% endif %}>{{ b|capitalize }}</option>
+        {% endfor %}
+      </select>
+      <input type="text" name="start" placeholder="Start date (optional)" value="{{ start_filter }}" style="min-width:160px">
+      <input type="text" name="end" placeholder="End date (optional)" value="{{ end_filter }}" style="min-width:160px">
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <a href="/timeline" class="btn btn-ghost">Reset</a>
+    </form>
+  </div>
+
+  <div class="table-wrap" style="margin-top:12px">
+    <table style="font-size:13px">
+      <thead>
+        <tr><th>{{ bucket|capitalize }}</th><th>Records</th><th>Sample URLs</th></tr>
+      </thead>
+      <tbody>
+        {% for t in timeline %}
+        <tr>
+          <td class="nowrap">{{ t.label }}</td>
+          <td style="text-align:right">{{ t.count }}</td>
+          <td>
+            {% if t.sample_urls %}
+            {{ t.sample_urls | join(', ') }}
+            {% else %}
+            <span style="color:#6b7280">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" style="color:#6b7280">No records yet. Upload a file above.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top:16px">
+    <canvas id="timelineChart" style="max-width:100%;height:320px"></canvas>
+  </div>
+
+  <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+    <span class="pager">{{ range_info.start }} → {{ range_info.end }}</span>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script>
+  (function () {
+    // Convert generators to lists so JSON serialization works
+    var rawDates = {{ timeline|map(attribute='label')|list|tojson }};
+    var labels = Array.isArray(rawDates) ? rawDates : [];
+    var counts = {{ timeline|map(attribute='count')|list|tojson }};
+    var ds = {
+      labels: labels,
+      datasets: [{
+        label: "Records per {{ bucket }}",
+        data: counts,
+        backgroundColor: "rgba(79,70,229,0.7)",
+        borderColor: "rgba(79,70,229,1)",
+        borderWidth: 1
+      }]
+    };
+    var ctx = document.getElementById('timelineChart').getContext('2d');
+    new Chart(ctx, { type: 'bar', data: ds, options: { responsive: true, scales: { y: { beginAtZero: true } } } });
+  })();
+</script>
+{% endblock %}

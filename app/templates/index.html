@@ -1,0 +1,274 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Browser History Forensics{% endblock %}
+
+{% block content %}
+<div class="upload-wrap">
+  <div class="card">
+    <h2>Upload Evidence</h2>
+    <p class="sub">Supported: <strong>.csv</strong> or <strong>.json</strong> (browser history export). The file is kept readable in <code>uploads/</code> and never changed.</p>
+
+    <form method="POST" action="/" enctype="multipart/form-data" id="upload-form">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="drop-zone">
+        <input type="file" name="upload" id="file-input" accept=".csv,.json" required>
+        <div class="emoji">📂</div>
+        <div class="hint">Click to browse, or drag &amp; drop a file here<br><br>
+          <span style="color:var(--primary);font-weight:600">Try a sample:</span>
+          <select id="sample-select" class="btn btn-sm" style="margin-top:8px;appearance:none;background:white;border:none;cursor:pointer;padding:0;min-width:220px" onchange="loadSample(this.value)">
+            <option value="">— choose a sample —</option>
+            <option value="sample_csv">sample_data/sample_chrome.csv</option>
+            <option value="sample_json">sample_data/sample_chrome.json</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:12px">
+        <button type="submit" class="btn btn-primary">Upload &amp; Analyze</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card filters-card" style="margin-left:0">
+    <h2>Search &amp; Filters</h2>
+    <p class="sub">Type a keyword, date, or domain; then click <strong>Filter</strong>. Quick presets:
+      <a href="?preset=last1" class="btn btn-sm">Today</a>
+      <a href="?preset=last7" class="btn btn-sm">Last 7 days</a>
+      <a href="?preset=last30" class="btn btn-sm">Last 30 days</a>
+    </p>
+
+    <div class="filters">
+      <form method="GET" action="/" class="filter-form">
+        <input type="text" name="q" placeholder="Search URL / title / domain..." value="{{ search_term }}">
+        <label class="sub date-field">From
+          <input type="datetime-local" name="start" value="{{ start_filter }}" title="Custom start date &amp; time">
+        </label>
+        <label class="sub date-field">To
+          <input type="datetime-local" name="end" value="{{ end_filter }}" title="Custom end date &amp; time">
+        </label>
+        <select name="domain">
+          <option value="">All websites</option>
+          {% for d in all_domains %}
+            <option value="{{ d.domain }}" {% if current_domain == d.domain %}selected{% endif %}>{{ d.domain }} ({{ d.count }})</option>
+          {% endfor %}
+        </select>
+        <select name="browser">
+          <option value="">All browsers</option>
+          {% for b in all_browsers %}
+            <option value="{{ b }}" {% if browser_filter == b %}selected{% endif %}>{{ b }}</option>
+          {% endfor %}
+        </select>
+        <div class="filter-actions">
+          <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+          <a href="/" class="btn btn-sm">Reset</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Flash messages (success / error / info) -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="flash-stack" style="margin:0 0 16px 0;display:flex;flex-direction:column;gap:8px">
+      {% for category, msg in messages %}
+        <div class="flash flash-{{ category }}" role="alert">{{ msg }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- Summary + statistics cards -->
+{% if summary %}
+<div class="card" style="margin-bottom:16px">
+  <div class="stat-row">
+    <div class="stat"><div class="number">{{ summary.total }}</div><div class="label">Records</div></div>
+    <div class="stat"><div class="number">{{ summary.domains }}</div><div class="label">Unique Domains</div></div>
+    {% if summary.time_range %}
+    <div class="stat"><div class="number">{{ summary.time_range[0] }} → {{ summary.time_range[1] }}</div><div class="label">Time Range</div></div>
+    {% endif %}
+    {% if summary.stored_stats %}
+    <div class="stat"><div class="number">{{ summary.stored_total }}</div><div class="label">Store records</div></div>
+    <div class="stat"><div class="number">{{ summary.stored_stats.get('urls',0) }}</div><div class="label">Unique URLs</div></div>
+    <div class="stat"><div class="number">{{ summary.stored_stats.get('visits',0) }}</div><div class="label">Event count</div></div>
+    <div class="stat"><div class="number">{{ summary.stored_stats.get('domains',0) }}</div><div class="label">Unique Domains</div></div>
+    {% if summary.duplicates %}
+    <div class="stat"><div class="number">{{ summary.duplicates.groups }}</div><div class="label">Duplicate Groups (read-only)</div></div>
+    {% endif %}
+    {% if summary.db_stats %}
+    <div class="stat"><div class="number">{{ summary.db_stats.legacy_visits }}</div><div class="label">DB Visits</div></div>
+    <div class="stat"><div class="number">{{ summary.db_stats.evidence_items }}</div><div class="label">DB Evidence Items</div></div>
+    <div class="stat"><div class="number">{{ summary.db_stats.evidence_records }}</div><div class="label">DB Evidence Records</div></div>
+    {% endif %}
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<!-- Timeline + recent records -->
+<div class="card-grid" style="grid-template-columns: 1fr 1fr; gap:20px">
+  <div class="card">
+    <h2>📈 Activity Timeline</h2>
+    <p class="sub">Records grouped by hour.</p>
+    <div class="timeline-chart">
+      <canvas id="timelineChart"></canvas>
+      <div class="timeline-note">
+        {% if timeline %}
+          {{ timeline|length }} hour buckets · {{ summary.time_range[0] }} → {{ summary.time_range[1] }}
+        {% else %}
+          Upload a file to see the timeline.
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <div>
+        <h2>🔎 Recent Records</h2>
+        <p class="sub">Chronological list (newest first) — real browser history only.</p>
+      </div>
+      <a href="/refresh-history" class="btn btn-outline" title="Re-read real history from all browser profiles">🔄 Refresh History</a>
+    </div>
+    <div class="table-wrap">
+      {% if records %}
+        <table>
+          <thead>
+            <tr><th>#</th><th>Date &amp; Time</th><th>Website / Title</th><th>Full URL</th><th>Browser Name</th><th>Visits</th></tr>
+          </thead>
+          <tbody>
+            {% for r in records %}
+            <tr>
+              <td class="num">{{ loop.index }}</td>
+              <td class="nowrap">{{ r.timestamp or "—" }}</td>
+              <td>{{ r.title or r.domain or "—" }}</td>
+              <td>{{ r.url }} <code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:12px">{{ r.domain or "" }}</code></td>
+              <td class="nowrap">{{ r.source_browser or "—" }}</td>
+              <td class="num">{{ r.visit_count or 1 }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p style="color:var(--text-dim);font-size:14px">No records yet. Use “Import All Browsers” or upload a file above.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Statistics breakdown -->
+{% if records %}
+<div class="card" style="margin-bottom:16px">
+  <h2>📊 Statistics Breakdown</h2>
+  <div class="stat-row">
+    <div class="stat"><div class="number">{{ visit_frequency.unique_urls }}</div><div class="label">Unique URLs</div></div>
+    <div class="stat"><div class="number">{{ visit_frequency.unique_domains }}</div><div class="label">Unique Domains</div></div>
+    <div class="stat"><div class="number">{{ visit_frequency.total_visits }}</div><div class="label">Total Visits</div></div>
+    <div class="stat"><div class="number">{{ visit_frequency.urls_visited_more_than_once }}</div><div class="label">Repeats</div></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>🌐 Top Domains</h2>
+  <div class="table-wrap" style="margin-top:6px">
+    <table style="font-size:13px">
+      <thead><tr><th>Domain</th><th style="text-align:right">Visits</th></tr></thead>
+      <tbody>
+        {% for d in domain_activity_rows[:10] %}
+        <tr><td>{{ d.domain }}</td><td style="text-align:right">{{ d.count }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>🔁 Repeated Visits</h2>
+  <div class="table-wrap" style="margin-top:6px">
+    <table style="font-size:13px">
+      <thead><tr><th>URL</th><th style="text-align:right">Count</th></tr></thead>
+      <tbody>
+        {% for r in repeat_visits.top_repeated_urls %}
+        <tr><td>{{ r.url }}</td><td style="text-align:right">{{ r.count }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>👥 Activity by Source Browser</h2>
+  <div class="table-wrap" style="margin-top:6px">
+    <table style="font-size:13px">
+      <thead><tr><th>Browser</th><th>Records</th><th>Domains</th><th>Earliest</th><th>Latest</th></tr></thead>
+      <tbody>
+        {% for b in per_browser_summaries %}
+        <tr>
+          <td>{{ b.source_browser }}</td>
+          <td style="text-align:right">{{ b.record_count }}</td>
+          <td style="text-align:right">{{ b.unique_domains }}</td>
+          <td style="text-align:right">{{ b.earliest or "—" }}</td>
+          <td style="text-align:right">{{ b.latest or "—" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom:16px">
+  <h2>📤 Export Data</h2>
+  <p class="sub">Download the current records in CSV, PDF or JSON. Exports always use the on-screen records.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+    <a href="{{ url_for('main.csv_report') }}" class="btn btn-primary">⬇ Export CSV</a>
+    <a href="{{ url_for('main.pdf_report') }}" class="btn btn-primary">⬇ Export PDF</a>
+    <a href="{{ url_for('main.json_report') }}" class="btn btn-primary">⬇ Export JSON</a>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script>
+  function loadSample(name) {
+    if (!name) return;
+    var xhr = new XMLHttpRequest();
+    xhr.open("GET", "/load-sample/" + name, true);
+    xhr.onreadystatechange = function () {
+      if (xhr.readyState === 4) {
+        setTimeout(function () { location.reload(); }, 600);
+      }
+    };
+    xhr.send();
+  }
+
+  (function () {
+    var labels = {{ timeline|map(attribute='label')|list|tojson }};
+    var counts = {{ timeline|map(attribute='count')|list|tojson }};
+    if (!labels.length) return;
+    var ds = {
+      labels: labels,
+      datasets: [{
+        label: "Browsing records per hour",
+        data: counts,
+        backgroundColor: "rgba(79,70,229,0.7)",
+        borderColor: "rgba(79,70,229,1)",
+        borderWidth: 1
+      }]
+    };
+    var ctx = document.getElementById('timelineChart').getContext('2d');
+    var chart = new Chart(ctx, {
+      type: 'bar',
+      data: ds,
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, ticks: { stepSize: 1 } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  })();
+</script>
+{% endblock %}

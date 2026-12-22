@@ -1,0 +1,23 @@
+ * Serving Flask app 'app'
+ * Debug mode: off
+WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+ * Running on http://127.0.0.1:5007
+Press CTRL+C to quit
+127.0.0.1 - - [19/Nov/2026 22:46:00] "GET /login HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 22:46:00] "GET /static/css/style.css HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 22:46:01] "POST /login HTTP/1.1" 302 -
+127.0.0.1 - - [19/Nov/2026 22:46:01] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 22:46:01] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [19/Nov/2026 22:46:01] "GET /static/vendor/chart.umd.min.js HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 22:46:01] "GET /select-browser HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 22:46:01] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [19/Nov/2026 22:46:01] "POST /select-browser HTTP/1.1" 302 -
+127.0.0.1 - - [19/Nov/2026 22:46:01] "GET /permission HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 22:46:01] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [19/Nov/2026 22:46:01] "POST /permission/confirm HTTP/1.1" 302 -
+127.0.0.1 - - [19/Nov/2026 22:46:01] "GET /browse-local HTTP/1.1" 302 -
+127.0.0.1 - - [19/Nov/2026 22:46:01] "GET / HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 22:46:01] "GET /static/css/style.css HTTP/1.1" 304 -
+127.0.0.1 - - [19/Nov/2026 22:46:01] "GET /static/vendor/chart.umd.min.js HTTP/1.1" 304 -
+127.0.0.1 - - [19/Nov/2026 22:46:01] "GET /investigate?sort=timestamp&dir=desc HTTP/1.1" 200 -
+127.0.0.1 - - [19/Nov/2026 22:46:01] "GET /static/css/style.css HTTP/1.1" 304 -

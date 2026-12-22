@@ -1,0 +1,7 @@
+# Browser History Forensics — Windows 10/11 portable Flask application.
+# Install the Python requirements, then run the launcher (or app.py).
+
+Flask==3.0.3
+pandas==2.2.2
+openpyxl==3.1.5
+reportlab==4.2.0

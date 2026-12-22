@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Settings | Browser History Forensics{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:900px;margin:0 auto">
+  <h2>⚙️ Settings</h2>
+  <p class="sub">
+    Configure the evidence repository and report settings.
+  </p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container" style="margin-bottom:12px">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <form method="POST" action="/settings">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="card" style="background:#f3f4f6;padding:16px;border-radius:8px">
+      <p style="margin:0 0 8px"><strong>Evidence database</strong></p>
+      <p style="margin:0 0 8px"><strong>Path:</strong> <code>{{ EVIDENCE_DB_PATH }}</code></p>
+      <p style="margin:0"><strong>Schema version:</strong> {{ SCHEMA_VERSION }}</p>
+    </div>
+
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:16px">
+      <button type="submit" name="action" value="clear_session" class="btn btn-ghost">Clear session records</button>
+      <button type="submit" name="action" value="reset_counts" class="btn btn-ghost">Reset report counters</button>
+      <button type="submit" class="btn btn-primary">Save</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

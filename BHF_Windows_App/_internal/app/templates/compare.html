@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Compare Devices | Case {{ case.case_id }}{% endblock %}
+{% block content %}
+<div class="card" style="max-width:1100px;margin:0 auto">
+  <p><a href="/cases/{{ case.case_id }}">← Case {{ case.case_id }}</a></p>
+  <h2>🔀 Multi-Device Timeline Comparison</h2>
+  <p class="sub">Devices are evidence items linked to this case. Shared domains are observed in more than one evidence item.</p>
+
+  <h3>Evidence / devices</h3>
+  <table>
+    <thead><tr><th>Evidence ID</th><th>Original</th><th>Browser</th><th>Records</th><th>First seen</th><th>Last seen</th></tr></thead>
+    <tbody>
+      {% for d in devices %}
+      <tr><td><a href="/evidence/{{ d.evidence_id }}">{{ d.evidence_id[:12] }}</a></td><td>{{ d.original_name }}</td><td>{{ d.browser_name }}</td><td>{{ d.parsed_records }}</td><td class="nowrap">{{ d.first_seen or '—' }}</td><td class="nowrap">{{ d.last_seen or '—' }}</td></tr>
+      {% else %}<tr><td colspan="6" style="color:#6b7280">No evidence linked to this case.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+
+  <h3 style="margin-top:20px">Shared domains (appearing on multiple devices)</h3>
+  <table>
+    <thead><tr><th>Domain</th><th>Visits</th><th>Devices</th></tr></thead>
+    <tbody>
+      {% for d in shared_domains %}
+      <tr><td>{{ d.domain }}</td><td>{{ d.n }}</td><td>{{ d.devices }}</td></tr>
+      {% else %}<tr><td colspan="3" style="color:#6b7280">No shared domains found.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

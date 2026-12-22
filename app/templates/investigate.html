@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Investigation | Browser History Forensics{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:1200px;margin:0 auto">
+  <h2>🔎 Investigation &amp; Analysis</h2>
+  <p class="sub">
+    Search, filter, sort, and paginate browser history records. All filters
+    operate on the actual database records — nothing is fabricated.
+  </p>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-container" style="margin-bottom:12px">
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="filters" style="flex-wrap:wrap">
+    <form method="GET" action="/investigate" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1 1 320px">
+      <input type="text" name="q" placeholder="Search URL / title / domain..." value="{{ search_term }}" style="min-width:200px">
+      <input type="text" name="start" placeholder="Start date (YYYY-MM-DD)" value="{{ start_filter }}" style="min-width:150px">
+      <input type="text" name="end" placeholder="End date (YYYY-MM-DD)" value="{{ end_filter }}" style="min-width:150px">
+      <select name="domain" style="min-width:180px">
+        <option value="">All domains</option>
+        {% for d in all_domains %}
+        <option value="{{ d.domain }}" {% if domain_filter == d.domain %}selected{% endif %}>{{ d.domain }}</option>
+        {% endfor %}
+      </select>
+      <select name="browser" style="min-width:160px">
+        <option value="">All browsers</option>
+        <option value="Google Chrome" {% if browser_filter == 'Google Chrome' %}selected{% endif %}>Google Chrome</option>
+        <option value="Mozilla Firefox" {% if browser_filter == 'Mozilla Firefox' %}selected{% endif %}>Mozilla Firefox</option>
+        <option value="Microsoft Edge" {% if browser_filter == 'Microsoft Edge' %}selected{% endif %}>Microsoft Edge</option>
+      </select>
+      <select name="profile" style="min-width:180px">
+        <option value="">All profiles</option>
+        {% for d in all_domains %}
+        {% if d.profile %}<option value="{{ d.profile }}" {% if profile_filter == d.profile %}selected{% endif %}>{{ d.profile }}</option>{% endif %}
+        {% endfor %}
+      </select>
+      <select name="sort" style="min-width:130px">
+        <option value="timestamp" {% if sort_by == 'timestamp' %}selected{% endif %}>Sort by date</option>
+        <option value="url" {% if sort_by == 'url' %}selected{% endif %}>Sort by URL</option>
+        <option value="domain" {% if sort_by == 'domain' %}selected{% endif %}>Sort by domain</option>
+        <option value="title" {% if sort_by == 'title' %}selected{% endif %}>Sort by title</option>
+      </select>
+      <select name="dir" style="min-width:90px">
+        <option value="asc" {% if sort_dir == 'asc' %}selected{% endif %}>asc</option>
+        <option value="desc" {% if sort_dir == 'desc' %}selected{% endif %}>desc</option>
+      </select>
+      <button type="submit" class="btn btn-primary">Filter</button>
+      <button type="button" class="btn btn-ghost" onclick="location='/investigate'">Reset</button>
+    </form>
+  </div>
+
+  <div class="table-wrap" style="margin-top:12px">
+    <table style="font-size:13px">
+      <thead>
+        <tr>
+          <th>#</th><th>Date &amp; Time</th><th>URL</th><th>Website</th><th>Title</th><th>Browser</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in records %}
+        <tr>
+          <td class="num">{{ loop.index }}</td>
+          <td class="nowrap">{{ r.timestamp or "—" }}</td>
+          <td>{{ r.url }}</td>
+          <td><code style="background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:13px">{{ r.domain or "—" }}</code></td>
+          <td>{{ r.title or "—" }}</td>
+          <td>{{ r.source_browser or "—" }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="color:#6b7280">No records match the current filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+    <span class="pager">Page {{ page }} of {{ total_pages }}</span>
+    {% if page > 1 %}
+      <a href="/investigate?q={{ search_term }}&start={{ start_filter }}&end={{ end_filter }}&page={{ page - 1 }}" class="btn btn-ghost">← Prev</a>
+    {% endif %}
+    {% if page < total_pages %}
+      <a href="/investigate?q={{ search_term }}&start={{ start_filter }}&end={{ end_filter }}&page={{ page + 1 }}" class="btn btn-ghost">Next →</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h2>📊 Investigation Statistics</h2>
+  <div class="stat-row">
+    <div class="stat"><div class="number">{{ visit_frequency.unique_urls }}</div><div class="label">Unique URLs</div></div>
+    <div class="stat"><div class="number">{{ visit_frequency.unique_domains }}</div><div class="label">Unique Domains</div></div>
+    <div class="stat"><div class="number">{{ visit_frequency.total_visits }}</div><div class="label">Total Visits</div></div>
+    <div class="stat"><div class="number">{{ repeat_visits.urls_visited_more_than_once }}</div><div class="label">Repeats</div></div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h2>🌐 Top Domains</h2>
+  <div class="table-wrap" style="margin-top:6px">
+    <table style="font-size:13px">
+      <thead><tr><th>Domain</th><th style="text-align:right">Visits</th></tr></thead>
+      <tbody>
+        {% for d in domain_activity_rows[:10] %}
+        <tr><td>{{ d.domain }}</td><td style="text-align:right">{{ d.count }}</td></tr>
+        {% else %}
+        <tr><td colspan="2" style="color:#6b7280">No domain data yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h2>🔁 Repeated Visits</h2>
+  <div class="table-wrap" style="margin-top:6px">
+    <table style="font-size:13px">
+      <thead><tr><th>URL</th><th style="text-align:right">Count</th></tr></thead>
+      <tbody>
+        {% for r in repeat_visits.top_repeated_urls %}
+        <tr><td>{{ r.url }}</td><td style="text-align:right">{{ r.count }}</td></tr>
+        {% else %}
+        <tr><td colspan="2" style="color:#6b7280">No repeated visits yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card" style="margin-top:16px">
+  <h2>👥 Activity by Source Browser</h2>
+  <div class="table-wrap" style="margin-top:6px">
+    <table style="font-size:13px">
+      <thead><tr><th>Browser</th><th>Records</th><th>Domains</th><th>Earliest</th><th>Latest</th></tr></thead>
+      <tbody>
+        {% for b in per_browser_summaries %}
+        <tr>
+          <td>{{ b.source_browser }}</td>
+          <td style="text-align:right">{{ b.record_count }}</td>
+          <td style="text-align:right">{{ b.unique_domains }}</td>
+          <td style="text-align:right">{{ b.earliest or "—" }}</td>
+          <td style="text-align:right">{{ b.latest or "—" }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="color:#6b7280">No browser data yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
